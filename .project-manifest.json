@@ -1,0 +1,326 @@
+{
+  "name": "余振采样卷",
+  "slug": "solo-0108-afterring",
+  "project_shape": "fullstack",
+  "primary_interface": "中文 HTML 工位与同源 HTTP",
+  "description": "定长机械振动采样的持久卷、连续前缀封存和窗口证据",
+  "project_domain": "系统与存储",
+  "project_subdirection": "WAL/LSM 并发与崩溃恢复",
+  "modules": [
+    {
+      "id": "http",
+      "name": "浏览器与服务入口",
+      "owns": "请求语义、工作面与作用域",
+      "paths": [
+        "afterring/service.py",
+        "afterring/request.py",
+        "afterring/server.py",
+        "afterring/static.py"
+      ]
+    },
+    {
+      "id": "intake",
+      "name": "采集语义",
+      "owns": "尺寸、坐标、批次前置条件和原子回执",
+      "paths": [
+        "afterring/coordinates.py",
+        "afterring/tracks.py",
+        "afterring/samples.py",
+        "afterring/ingestion.py",
+        "afterring/receipts.py"
+      ]
+    },
+    {
+      "id": "handoff",
+      "name": "连续交接",
+      "owns": "缺块区间和封存边界",
+      "paths": [
+        "afterring/coverage.py",
+        "afterring/seals.py"
+      ]
+    },
+    {
+      "id": "views",
+      "name": "观察层",
+      "owns": "固定修订、覆盖读、已撤回标记可见性",
+      "paths": [
+        "afterring/layers.py",
+        "afterring/observations.py",
+        "afterring/windows.py"
+      ]
+    },
+    {
+      "id": "evidence",
+      "name": "证据交付",
+      "owns": "窗口编码和独立复算",
+      "paths": [
+        "afterring/evidence.py",
+        "afterring/verify.py",
+        "afterring/encoding.py"
+      ]
+    },
+    {
+      "id": "volume",
+      "name": "卷事务",
+      "owns": "独占持有者、先持久后发布和修订",
+      "paths": [
+        "afterring/volume.py",
+        "afterring/ownership.py",
+        "afterring/records.py"
+      ]
+    },
+    {
+      "id": "files",
+      "name": "持久文件",
+      "owns": "同步发布、帧、清单和有序段",
+      "paths": [
+        "afterring/manifest.py",
+        "afterring/durable.py",
+        "afterring/layout.py",
+        "afterring/journal.py",
+        "afterring/sorted_run.py"
+      ]
+    },
+    {
+      "id": "work",
+      "name": "后台维护",
+      "owns": "日志轮转、刷段、压实及层状态",
+      "paths": [
+        "afterring/maintenance.py",
+        "afterring/jobs.py",
+        "afterring/status.py"
+      ]
+    },
+    {
+      "id": "reopen",
+      "name": "启动恢复",
+      "owns": "重放与清理顺序",
+      "paths": [
+        "afterring/recovery.py",
+        "afterring/errors.py"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "register",
+      "name": "登记采集道",
+      "entry": "POST tracks",
+      "success": "返回固定几何和新修订",
+      "failure": "同名登记冲突",
+      "module_ids": [
+        "http",
+        "intake",
+        "volume",
+        "files"
+      ],
+      "steps": [
+        "登记合成采集道",
+        "用原名称重试并核对拒绝"
+      ],
+      "verification": "python3 examples/walkthrough.py"
+    },
+    {
+      "id": "commit",
+      "name": "并发重投",
+      "entry": "POST batches",
+      "success": "一批只记一次修订，跨道内容和回执同时出现",
+      "failure": "批号异内容拒绝",
+      "module_ids": [
+        "http",
+        "intake",
+        "volume",
+        "files"
+      ],
+      "steps": [
+        "并发提交含两个采集道的同批数据",
+        "比较唯一修订与批号冲突"
+      ],
+      "verification": "python3 examples/walkthrough.py"
+    },
+    {
+      "id": "correction",
+      "name": "块补交与撤回",
+      "entry": "POST batches",
+      "success": "合法补块、撤回在同一提交发布",
+      "failure": "陈旧块修订使同批另一块也不出现",
+      "module_ids": [
+        "http",
+        "intake",
+        "handoff",
+        "volume",
+        "files"
+      ],
+      "steps": [
+        "补交空位并撤回后来块",
+        "以陈旧前置跨块提交并读回"
+      ],
+      "verification": "python3 examples/walkthrough.py"
+    },
+    {
+      "id": "observation",
+      "name": "固定观察",
+      "entry": "POST observations / GET window",
+      "success": "旧观察读取旧样点、缺块和封存界线",
+      "failure": "释放后旧票拒绝",
+      "module_ids": [
+        "http",
+        "views",
+        "intake",
+        "handoff",
+        "volume"
+      ],
+      "steps": [
+        "固定旧视图后补交与压实",
+        "比较旧值及现值并释放观察票"
+      ],
+      "verification": "python3 examples/walkthrough.py"
+    },
+    {
+      "id": "coverage",
+      "name": "窗口覆盖核查",
+      "entry": "GET window / coverage",
+      "success": "零块计入，缺块形成半开区间",
+      "failure": "真实缺口导致封存阻塞",
+      "module_ids": [
+        "http",
+        "views",
+        "intake",
+        "handoff"
+      ],
+      "steps": [
+        "读零块和缺块共存窗口",
+        "用缺块所跨区间发起封存"
+      ],
+      "verification": "python3 examples/walkthrough.py"
+    },
+    {
+      "id": "seal",
+      "name": "连续前缀封存",
+      "entry": "POST seals",
+      "success": "封存界线推进且新写拒绝改动此前缀",
+      "failure": "缺块或前置不符时界线不变",
+      "module_ids": [
+        "http",
+        "intake",
+        "handoff",
+        "volume",
+        "files"
+      ],
+      "steps": [
+        "用完整前缀推进界线",
+        "尝试改写并对照旧观察票"
+      ],
+      "verification": "python3 examples/walkthrough.py"
+    },
+    {
+      "id": "flush",
+      "name": "后台刷段",
+      "entry": "POST jobs / flush",
+      "success": "段发布后已覆盖日志回收",
+      "failure": "无待刷内容不生成空段",
+      "module_ids": [
+        "http",
+        "work",
+        "volume",
+        "files"
+      ],
+      "steps": [
+        "向真实日志提交后发起刷段",
+        "核对覆盖水位、活动日志及空操作"
+      ],
+      "verification": "python3 examples/walkthrough.py"
+    },
+    {
+      "id": "compact",
+      "name": "后台压实",
+      "entry": "POST jobs / compact",
+      "success": "两段并成一段，旧读者与新写入继续",
+      "failure": "只剩一段时不重复压实",
+      "module_ids": [
+        "http",
+        "work",
+        "files",
+        "volume",
+        "views"
+      ],
+      "steps": [
+        "发布两段并发起压实",
+        "比较段数、旧读票和新提交"
+      ],
+      "verification": "python3 examples/walkthrough.py"
+    },
+    {
+      "id": "recovery",
+      "name": "异常结束后恢复",
+      "entry": "重新启动服务",
+      "success": "完整记录重放，末尾残片只处理一次",
+      "failure": "完整坏帧、乱序拒绝开卷",
+      "module_ids": [
+        "http",
+        "volume",
+        "files",
+        "reopen"
+      ],
+      "steps": [
+        "用真实子进程生成合成卷并中断",
+        "比较四份恢复样本及二次重开"
+      ],
+      "verification": "python3 examples/walkthrough.py"
+    },
+    {
+      "id": "evidence",
+      "name": "窗口证据交接",
+      "entry": "GET evidence / POST verify",
+      "success": "可独立确认固定修订、采样和覆盖声明",
+      "failure": "篡改样点校验失败",
+      "module_ids": [
+        "http",
+        "views",
+        "handoff",
+        "intake",
+        "evidence"
+      ],
+      "steps": [
+        "从固定票导出窗口证据",
+        "复算并改一个样点验证拒绝"
+      ],
+      "verification": "python3 examples/walkthrough.py"
+    },
+    {
+      "id": "status",
+      "name": "物理维护核对",
+      "entry": "GET status / GET jobs",
+      "success": "见到段、活动日志、观察票和恢复事实",
+      "failure": "同一卷已有持有者时另一实例拒绝",
+      "module_ids": [
+        "http",
+        "work",
+        "files",
+        "volume",
+        "reopen"
+      ],
+      "steps": [
+        "查询实际卷与作业状态",
+        "尝试独立开同一卷并对照原实例"
+      ],
+      "verification": "python3 examples/walkthrough.py"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "batch_transaction",
+      "idempotency",
+      "snapshot_consistency",
+      "concurrency",
+      "recovery_rollback",
+      "state_machine",
+      "error_propagation",
+      "delete_removal",
+      "resource_lifecycle",
+      "export_freeze",
+      "versioning_audit",
+      "time_semantics"
+    ]
+  }
+}

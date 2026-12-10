@@ -1,0 +1,2710 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "系统与存储",
+  "project_subdirection": "WAL/LSM 并发与崩溃恢复",
+  "supported_task_types": [
+    "功能开发",
+    "功能优化",
+    "依赖升级与迁移",
+    "问题排查与诊断",
+    "泛Agent需求",
+    "代码重构",
+    "质量保障",
+    "项目维护",
+    "技术讨论",
+    "部署运维"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "窗口、回执、封存和维护都存在已验证的独立能力接入点",
+      "source_anchors": [
+        "afterring/windows.py",
+        "afterring/receipts.py",
+        "afterring/maintenance.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "有实际补交、单道交接和压实工作流可改变行为边界",
+      "source_anchors": [
+        "afterring/ingestion.py",
+        "afterring/seals.py",
+        "afterring/maintenance.py"
+      ]
+    },
+    "依赖升级与迁移": {
+      "status": "supported",
+      "reason": "持久层和现有窗口证据都有版本边界，旧版本有真实消费入口",
+      "source_anchors": [
+        "afterring/evidence.py",
+        "afterring/verify.py",
+        "afterring/manifest.py",
+        "afterring/journal.py"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "supported",
+      "reason": "可复现快照和持久卷行为差异，能把物理状态和业务接续后果关联起来",
+      "source_anchors": [
+        "afterring/recovery.py",
+        "afterring/status.py",
+        "afterring/journal.py"
+      ]
+    },
+    "泛Agent需求": {
+      "status": "supported",
+      "reason": "跨隔离卷收集可独立复算的窗口交接材料，结果由实际卷状态决定",
+      "source_anchors": [
+        "afterring/evidence.py",
+        "afterring/verify.py",
+        "afterring/windows.py"
+      ]
+    },
+    "代码重构": {
+      "status": "supported",
+      "reason": "刷段与压实共享发布和回收责任，失败边界和并发条件有独立观察入口",
+      "source_anchors": [
+        "afterring/maintenance.py",
+        "afterring/volume.py",
+        "afterring/manifest.py"
+      ]
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "能用真实进程退出和双卷对照验证确认、封存与可见性",
+      "source_anchors": [
+        "afterring/recovery.py",
+        "afterring/seals.py",
+        "afterring/layers.py"
+      ]
+    },
+    "项目维护": {
+      "status": "supported",
+      "reason": "值班记录可用来源样本复算卷标、确认点、覆盖和可继续交接的判断",
+      "source_anchors": [
+        "afterring/status.py",
+        "afterring/receipts.py",
+        "afterring/evidence.py"
+      ]
+    },
+    "技术讨论": {
+      "status": "supported",
+      "reason": "真实固定读的层保留成本与恢复水位存在取舍，与诊断共享候选名额",
+      "source_anchors": [
+        "afterring/layers.py",
+        "afterring/maintenance.py",
+        "afterring/recovery.py"
+      ]
+    },
+    "部署运维": {
+      "status": "supported",
+      "reason": "同卷独占、真实进程重启、目录和本机可接单时间存在可核对的值班操作",
+      "source_anchors": [
+        "afterring/ownership.py",
+        "afterring/server.py",
+        "afterring/recovery.py"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "冻结前有关采样、持久性和异常恢复的代表路径通过，未保留可复现违约。"
+    }
+  },
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "maximum_project_prompts": 10,
+    "minimum_active_prompts": {},
+    "minimum_anchors": {
+      "功能开发": 15,
+      "功能优化": 15,
+      "依赖升级与迁移": 15,
+      "问题排查与诊断": 15,
+      "泛Agent需求": 15
+    },
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "entities": [
+    {
+      "id": "track",
+      "label": "采集道",
+      "invariants": [
+        "登记后原点、步距与块宽不可变"
+      ]
+    },
+    {
+      "id": "block",
+      "label": "采样块",
+      "invariants": [
+        "以道和块号绑定几何，零块有实际存在状态"
+      ]
+    },
+    {
+      "id": "batch",
+      "label": "采集批次",
+      "invariants": [
+        "互异块和对应回执共同提交"
+      ]
+    },
+    {
+      "id": "receipt",
+      "label": "持久回执",
+      "invariants": [
+        "批号与规范化内容绑定"
+      ]
+    },
+    {
+      "id": "seal",
+      "label": "封存边界",
+      "invariants": [
+        "只连续前进且封存采样不可更改"
+      ]
+    },
+    {
+      "id": "observation",
+      "label": "观察票",
+      "invariants": [
+        "其修订与读取层稳定直到释放或进程结束"
+      ]
+    },
+    {
+      "id": "run",
+      "label": "不可变层",
+      "invariants": [
+        "只信任清单已引用且校验通过的层"
+      ]
+    },
+    {
+      "id": "wal",
+      "label": "日志链",
+      "invariants": [
+        "覆盖水位以上连续重放"
+      ]
+    },
+    {
+      "id": "job",
+      "label": "维护作业",
+      "invariants": [
+        "同卷一个活动作业"
+      ]
+    },
+    {
+      "id": "evidence",
+      "label": "单窗证据",
+      "invariants": [
+        "摘要覆盖窗口来源、内容与声明"
+      ]
+    },
+    {
+      "id": "manifest",
+      "label": "卷清单",
+      "invariants": [
+        "绑定卷标、覆盖水位、层和日志名"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "block",
+      "states": [
+        "缺块",
+        "存在",
+        "撤回"
+      ],
+      "transitions": [
+        "缺块或撤回可以补交",
+        "存在可以改写或撤回",
+        "已封存的存在块固定"
+      ]
+    },
+    {
+      "subject": "batch",
+      "states": [
+        "待提交",
+        "确认",
+        "拒绝"
+      ],
+      "transitions": [
+        "所有块和回执同步后确认",
+        "任一前置不符整批拒绝"
+      ]
+    },
+    {
+      "subject": "observation",
+      "states": [
+        "固定",
+        "释放",
+        "进程结束"
+      ],
+      "transitions": [
+        "释放后不受理新读取",
+        "进程结束后票据失效"
+      ]
+    },
+    {
+      "subject": "run",
+      "states": [
+        "候选",
+        "已发布",
+        "被替代"
+      ],
+      "transitions": [
+        "内容完整且同步后才由清单引用",
+        "替代先发布再回收"
+      ]
+    },
+    {
+      "subject": "job",
+      "states": [
+        "已排队",
+        "执行中",
+        "完成",
+        "失败"
+      ],
+      "transitions": [
+        "执行结果落入完成或失败",
+        "失败使卷等待重新判断"
+      ]
+    },
+    {
+      "subject": "wal",
+      "states": [
+        "活动",
+        "等待覆写",
+        "已覆盖"
+      ],
+      "transitions": [
+        "刷段期间新日志加入链",
+        "段发布后旧日志才有资格回收"
+      ]
+    },
+    {
+      "subject": "seal",
+      "states": [
+        "未封存",
+        "连续前缀"
+      ],
+      "transitions": [
+        "仅覆盖证实后推进",
+        "前缀块禁止更改"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "采样时基",
+      "occupied_by": [
+        "采集道几何"
+      ],
+      "available": true
+    },
+    {
+      "family": "回执复用",
+      "occupied_by": [
+        "同批重投"
+      ],
+      "available": true
+    },
+    {
+      "family": "多道事务",
+      "occupied_by": [
+        "跨道提交集"
+      ],
+      "available": true
+    },
+    {
+      "family": "采样补交",
+      "occupied_by": [
+        "补交及替换"
+      ],
+      "available": true
+    },
+    {
+      "family": "采样撤回",
+      "occupied_by": [
+        "撤回标记"
+      ],
+      "available": true
+    },
+    {
+      "family": "观察隔离",
+      "occupied_by": [
+        "固定与现行视图"
+      ],
+      "available": true
+    },
+    {
+      "family": "观察生命周期",
+      "occupied_by": [
+        "观察票句柄"
+      ],
+      "available": true
+    },
+    {
+      "family": "空窗核查",
+      "occupied_by": [
+        "零采样块"
+      ],
+      "available": true
+    },
+    {
+      "family": "连续封存",
+      "occupied_by": [
+        "单道交接界线"
+      ],
+      "available": true
+    },
+    {
+      "family": "日志换代",
+      "occupied_by": [
+        "刷段时覆盖提交"
+      ],
+      "available": true
+    },
+    {
+      "family": "层归并",
+      "occupied_by": [
+        "不可变段集合"
+      ],
+      "available": true
+    },
+    {
+      "family": "尾部恢复",
+      "occupied_by": [
+        "活动日志末帧"
+      ],
+      "available": true
+    },
+    {
+      "family": "文件完整性",
+      "occupied_by": [
+        "卷清单及查验范围"
+      ],
+      "available": true
+    },
+    {
+      "family": "窗口证据",
+      "occupied_by": [
+        "摘要与窗口来源"
+      ],
+      "available": true
+    },
+    {
+      "family": "卷归属",
+      "occupied_by": [
+        "持有者与作业"
+      ],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "geometry",
+      "anchor": "采集道几何",
+      "entry": "POST tracks",
+      "distinct_outcome": "登记回执及固定视图里的两道几何",
+      "mechanism": "time_semantics"
+    },
+    {
+      "id": "replay-id",
+      "anchor": "同批重投",
+      "entry": "POST batches",
+      "distinct_outcome": "相同提交序号，第二个返回原回执",
+      "mechanism": "idempotency"
+    },
+    {
+      "id": "atomic",
+      "anchor": "跨道提交集",
+      "entry": "POST batches",
+      "distinct_outcome": "回执与各道样点共同出现",
+      "mechanism": "batch_transaction"
+    },
+    {
+      "id": "correction",
+      "anchor": "补交及替换",
+      "entry": "POST batches",
+      "distinct_outcome": "后续窗口与整批冲突响应",
+      "mechanism": "versioning_audit"
+    },
+    {
+      "id": "withdraw",
+      "anchor": "撤回标记",
+      "entry": "POST batches",
+      "distinct_outcome": "现行显示缺块，旧视图读原值",
+      "mechanism": "delete_removal"
+    },
+    {
+      "id": "pin",
+      "anchor": "固定与现行视图",
+      "entry": "POST observations / GET window",
+      "distinct_outcome": "旧票内容与现行读的两个修订",
+      "mechanism": "snapshot_consistency"
+    },
+    {
+      "id": "release",
+      "anchor": "观察票句柄",
+      "entry": "POST observations / GET window",
+      "distinct_outcome": "旧票请求返回不存在",
+      "mechanism": "resource_lifecycle"
+    },
+    {
+      "id": "zero",
+      "anchor": "零采样块",
+      "entry": "GET window / coverage",
+      "distinct_outcome": "区间结果区分已观察零值与缺块",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "prefix",
+      "anchor": "单道交接界线",
+      "entry": "POST seals",
+      "distinct_outcome": "移动界线或返回阻塞段",
+      "mechanism": "state_machine"
+    },
+    {
+      "id": "wal-switch",
+      "anchor": "刷段时覆盖提交",
+      "entry": "POST jobs / flush",
+      "distinct_outcome": "水位、活动日志与最新修订可分别观察",
+      "mechanism": "concurrency"
+    },
+    {
+      "id": "compaction",
+      "anchor": "不可变段集合",
+      "entry": "POST jobs / compact",
+      "distinct_outcome": "压实占用、确认回执、固定读取",
+      "mechanism": "concurrency"
+    },
+    {
+      "id": "recovery",
+      "anchor": "活动日志末帧",
+      "entry": "重新启动服务",
+      "distinct_outcome": "重放计数、批次凭据和重开结果",
+      "mechanism": "recovery_rollback"
+    },
+    {
+      "id": "integrity",
+      "anchor": "卷清单及查验范围",
+      "entry": "重新启动服务",
+      "distinct_outcome": "启动失败保留文件，正常卷可重放",
+      "mechanism": "error_propagation"
+    },
+    {
+      "id": "export",
+      "anchor": "摘要与窗口来源",
+      "entry": "GET evidence / POST verify",
+      "distinct_outcome": "交接证据可脱离卷复算",
+      "mechanism": "export_freeze"
+    },
+    {
+      "id": "ownership",
+      "anchor": "持有者与作业",
+      "entry": "GET status / GET jobs",
+      "distinct_outcome": "当前结果可读，第二次独立打开拒绝",
+      "mechanism": "authorization"
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "register",
+      "description": "需要 返回固定几何和新修订，同时隔离 同名登记冲突",
+      "observable_failure": "同名登记冲突"
+    },
+    {
+      "workflow_id": "commit",
+      "description": "需要 一批只记一次修订，跨道内容和回执同时出现，同时隔离 批号异内容拒绝",
+      "observable_failure": "批号异内容拒绝"
+    },
+    {
+      "workflow_id": "correction",
+      "description": "需要 合法补块、撤回在同一提交发布，同时隔离 陈旧块修订使同批另一块也不出现",
+      "observable_failure": "陈旧块修订使同批另一块也不出现"
+    },
+    {
+      "workflow_id": "observation",
+      "description": "需要 旧观察读取旧样点、缺块和封存界线，同时隔离 释放后旧票拒绝",
+      "observable_failure": "释放后旧票拒绝"
+    },
+    {
+      "workflow_id": "coverage",
+      "description": "需要 零块计入，缺块形成半开区间，同时隔离 真实缺口导致封存阻塞",
+      "observable_failure": "真实缺口导致封存阻塞"
+    },
+    {
+      "workflow_id": "seal",
+      "description": "需要 封存界线推进且新写拒绝改动此前缀，同时隔离 缺块或前置不符时界线不变",
+      "observable_failure": "缺块或前置不符时界线不变"
+    },
+    {
+      "workflow_id": "flush",
+      "description": "需要 段发布后已覆盖日志回收，同时隔离 无待刷内容不生成空段",
+      "observable_failure": "无待刷内容不生成空段"
+    },
+    {
+      "workflow_id": "compact",
+      "description": "需要 两段并成一段，旧读者与新写入继续，同时隔离 只剩一段时不重复压实",
+      "observable_failure": "只剩一段时不重复压实"
+    },
+    {
+      "workflow_id": "recovery",
+      "description": "需要 完整记录重放，末尾残片只处理一次，同时隔离 完整坏帧、乱序拒绝开卷",
+      "observable_failure": "完整坏帧、乱序拒绝开卷"
+    },
+    {
+      "workflow_id": "evidence",
+      "description": "需要 可独立确认固定修订、采样和覆盖声明，同时隔离 篡改样点校验失败",
+      "observable_failure": "篡改样点校验失败"
+    },
+    {
+      "workflow_id": "status",
+      "description": "需要 见到段、活动日志、观察票和恢复事实，同时隔离 同一卷已有持有者时另一实例拒绝",
+      "observable_failure": "同一卷已有持有者时另一实例拒绝"
+    }
+  ],
+  "prompt_anchors": [
+    {
+      "id": "1-geometry",
+      "task_type": "功能开发",
+      "capability_family": "采样时基",
+      "subject": "采集道几何",
+      "state": "新道登记或重复登记",
+      "invariant": "道原点与样点步长不可变",
+      "observable": "登记回执及固定视图里的两道几何",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "register"
+      ],
+      "source_anchors": [
+        "afterring/tracks.py",
+        "afterring/coordinates.py",
+        "afterring/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/tracks.py",
+          "afterring/coordinates.py",
+          "afterring/windows.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "representative_input": "合成不同采样步长",
+      "extension_seam_id": "geometry"
+    },
+    {
+      "id": "1-replay-id",
+      "task_type": "功能开发",
+      "capability_family": "回执复用",
+      "subject": "同批重投",
+      "state": "相同批号的并发重试",
+      "invariant": "同内容只确认一次",
+      "observable": "相同提交序号，第二个返回原回执",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "commit"
+      ],
+      "source_anchors": [
+        "afterring/receipts.py",
+        "afterring/ingestion.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/receipts.py",
+          "afterring/ingestion.py"
+        ],
+        "functions": [
+          "existing"
+        ]
+      },
+      "representative_input": "并发相同批号",
+      "extension_seam_id": "replay-id"
+    },
+    {
+      "id": "1-atomic",
+      "task_type": "功能开发",
+      "capability_family": "多道事务",
+      "subject": "跨道提交集",
+      "state": "某一块冲突或全批可接纳",
+      "invariant": "未获整体许可时不得留下跨道半笔",
+      "observable": "回执与各道样点共同出现",
+      "primary_mechanism": "batch_transaction",
+      "workflow_ids": [
+        "commit"
+      ],
+      "source_anchors": [
+        "afterring/ingestion.py",
+        "afterring/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/ingestion.py",
+          "afterring/volume.py"
+        ],
+        "functions": [
+          "submit"
+        ]
+      },
+      "representative_input": "相同前置与冲突跨道样例",
+      "extension_seam_id": "atomic"
+    },
+    {
+      "id": "1-correction",
+      "task_type": "功能开发",
+      "capability_family": "采样补交",
+      "subject": "补交及替换",
+      "state": "旧前置与生效修订分离",
+      "invariant": "陈旧前置阻止改写",
+      "observable": "后续窗口与整批冲突响应",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "correction"
+      ],
+      "source_anchors": [
+        "afterring/ingestion.py",
+        "afterring/samples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/ingestion.py",
+          "afterring/samples.py"
+        ],
+        "functions": [
+          "submit"
+        ]
+      },
+      "representative_input": "替换和无效前置对照",
+      "extension_seam_id": "correction"
+    },
+    {
+      "id": "1-withdraw",
+      "task_type": "功能开发",
+      "capability_family": "采样撤回",
+      "subject": "撤回标记",
+      "state": "旧样点尚在已有段",
+      "invariant": "最新撤回遮蔽历史值",
+      "observable": "现行显示缺块，旧视图读原值",
+      "primary_mechanism": "delete_removal",
+      "workflow_ids": [
+        "correction"
+      ],
+      "source_anchors": [
+        "afterring/layers.py",
+        "afterring/ingestion.py",
+        "afterring/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/layers.py",
+          "afterring/ingestion.py",
+          "afterring/windows.py"
+        ],
+        "functions": [
+          "resolve"
+        ]
+      },
+      "representative_input": "旧值与新撤回对照",
+      "extension_seam_id": "withdraw"
+    },
+    {
+      "id": "1-pin",
+      "task_type": "功能开发",
+      "capability_family": "观察隔离",
+      "subject": "固定与现行视图",
+      "state": "介入新写和压实",
+      "invariant": "已固定的层持续对应原修订",
+      "observable": "旧票内容与现行读的两个修订",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "observation"
+      ],
+      "source_anchors": [
+        "afterring/observations.py",
+        "afterring/volume.py",
+        "afterring/layers.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/observations.py",
+          "afterring/volume.py",
+          "afterring/layers.py"
+        ],
+        "functions": [
+          "capture"
+        ]
+      },
+      "representative_input": "同窗两修订",
+      "extension_seam_id": "pin"
+    },
+    {
+      "id": "1-release",
+      "task_type": "功能开发",
+      "capability_family": "观察生命周期",
+      "subject": "观察票句柄",
+      "state": "服务重开或显式释放",
+      "invariant": "旧票不能承载新读取",
+      "observable": "旧票请求返回不存在",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "observation"
+      ],
+      "source_anchors": [
+        "afterring/observations.py",
+        "afterring/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/observations.py",
+          "afterring/volume.py"
+        ],
+        "functions": [
+          "release"
+        ]
+      },
+      "representative_input": "释放及重开",
+      "extension_seam_id": "release"
+    },
+    {
+      "id": "1-zero",
+      "task_type": "功能开发",
+      "capability_family": "空窗核查",
+      "subject": "零采样块",
+      "state": "零值与邻近缺块并存",
+      "invariant": "实有零块计入连续覆盖",
+      "observable": "区间结果区分已观察零值与缺块",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "coverage"
+      ],
+      "source_anchors": [
+        "afterring/coverage.py",
+        "afterring/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/coverage.py",
+          "afterring/windows.py"
+        ],
+        "functions": [
+          "inspect"
+        ]
+      },
+      "representative_input": "零块与两个缺口",
+      "extension_seam_id": "zero"
+    },
+    {
+      "id": "1-prefix",
+      "task_type": "功能开发",
+      "capability_family": "连续封存",
+      "subject": "单道交接界线",
+      "state": "补齐前后或边界过期",
+      "invariant": "每次推进只能覆盖实有采样",
+      "observable": "移动界线或返回阻塞段",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "seal"
+      ],
+      "source_anchors": [
+        "afterring/seals.py",
+        "afterring/coverage.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/seals.py",
+          "afterring/coverage.py"
+        ],
+        "functions": [
+          "advance"
+        ]
+      },
+      "representative_input": "同一待封段的两种分布",
+      "extension_seam_id": "prefix"
+    },
+    {
+      "id": "1-wal-switch",
+      "task_type": "功能开发",
+      "capability_family": "日志换代",
+      "subject": "刷段时覆盖提交",
+      "state": "新日志入链而刷段尚未发布",
+      "invariant": "覆盖水位之前才允许回收",
+      "observable": "水位、活动日志与最新修订可分别观察",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "flush"
+      ],
+      "source_anchors": [
+        "afterring/maintenance.py",
+        "afterring/manifest.py",
+        "afterring/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/maintenance.py",
+          "afterring/manifest.py",
+          "afterring/journal.py"
+        ],
+        "functions": [
+          "flush"
+        ]
+      },
+      "representative_input": "有实际记录与空刷段",
+      "extension_seam_id": "wal-switch"
+    },
+    {
+      "id": "1-compaction",
+      "task_type": "功能开发",
+      "capability_family": "层归并",
+      "subject": "不可变段集合",
+      "state": "背景归并与未刷写入并存",
+      "invariant": "发布切换仍保留新日志",
+      "observable": "压实占用、确认回执、固定读取",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "compact"
+      ],
+      "source_anchors": [
+        "afterring/maintenance.py",
+        "afterring/layers.py",
+        "afterring/sorted_run.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/maintenance.py",
+          "afterring/layers.py",
+          "afterring/sorted_run.py"
+        ],
+        "functions": [
+          "compact"
+        ]
+      },
+      "representative_input": "双段与已归并单段",
+      "extension_seam_id": "compaction"
+    },
+    {
+      "id": "1-recovery",
+      "task_type": "功能开发",
+      "capability_family": "尾部恢复",
+      "subject": "活动日志末帧",
+      "state": "完整、残缺及失序记录",
+      "invariant": "完整异常拒绝，短尾可一次清理",
+      "observable": "重放计数、批次凭据和重开结果",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "afterring/recovery.py",
+        "afterring/journal.py",
+        "afterring/durable.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/recovery.py",
+          "afterring/journal.py",
+          "afterring/durable.py"
+        ],
+        "functions": [
+          "replay"
+        ]
+      },
+      "representative_input": "从同基卷构建尾部变化",
+      "extension_seam_id": "recovery"
+    },
+    {
+      "id": "1-integrity",
+      "task_type": "功能开发",
+      "capability_family": "文件完整性",
+      "subject": "卷清单及查验范围",
+      "state": "清单引用的世代不同",
+      "invariant": "须有对应段且校验通过才允许读取",
+      "observable": "启动失败保留文件，正常卷可重放",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "afterring/manifest.py",
+        "afterring/recovery.py",
+        "afterring/sorted_run.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/manifest.py",
+          "afterring/recovery.py",
+          "afterring/sorted_run.py"
+        ],
+        "functions": [
+          "open_volume"
+        ]
+      },
+      "representative_input": "对照恢复样本",
+      "extension_seam_id": "integrity"
+    },
+    {
+      "id": "1-export",
+      "task_type": "功能开发",
+      "capability_family": "窗口证据",
+      "subject": "摘要与窗口来源",
+      "state": "原票和现行窗口可能不同",
+      "invariant": "证据绑定来源和读取修订",
+      "observable": "交接证据可脱离卷复算",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "evidence"
+      ],
+      "source_anchors": [
+        "afterring/evidence.py",
+        "afterring/verify.py",
+        "afterring/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/evidence.py",
+          "afterring/verify.py",
+          "afterring/windows.py"
+        ],
+        "functions": [
+          "export"
+        ]
+      },
+      "representative_input": "同窗导出、改样后拒绝",
+      "extension_seam_id": "export"
+    },
+    {
+      "id": "1-ownership",
+      "task_type": "功能开发",
+      "capability_family": "卷归属",
+      "subject": "持有者与作业",
+      "state": "竞争打开期间卷在服务",
+      "invariant": "单个进程才能修改给定目录",
+      "observable": "当前结果可读，第二次独立打开拒绝",
+      "primary_mechanism": "authorization",
+      "workflow_ids": [
+        "status"
+      ],
+      "source_anchors": [
+        "afterring/status.py",
+        "afterring/ownership.py",
+        "afterring/jobs.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/status.py",
+          "afterring/ownership.py",
+          "afterring/jobs.py"
+        ],
+        "functions": [
+          "acquire"
+        ]
+      },
+      "representative_input": "独立端口试开同卷",
+      "extension_seam_id": "ownership"
+    },
+    {
+      "id": "2-geometry",
+      "task_type": "功能优化",
+      "capability_family": "采样时基",
+      "subject": "采集道几何",
+      "state": "新道登记或重复登记",
+      "invariant": "道原点与样点步长不可变",
+      "observable": "登记回执及固定视图里的两道几何",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "register"
+      ],
+      "source_anchors": [
+        "afterring/tracks.py",
+        "afterring/coordinates.py",
+        "afterring/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/tracks.py",
+          "afterring/coordinates.py",
+          "afterring/windows.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "representative_input": "合成不同采样步长"
+    },
+    {
+      "id": "2-replay-id",
+      "task_type": "功能优化",
+      "capability_family": "回执复用",
+      "subject": "同批重投",
+      "state": "相同批号的并发重试",
+      "invariant": "同内容只确认一次",
+      "observable": "相同提交序号，第二个返回原回执",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "commit"
+      ],
+      "source_anchors": [
+        "afterring/receipts.py",
+        "afterring/ingestion.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/receipts.py",
+          "afterring/ingestion.py"
+        ],
+        "functions": [
+          "existing"
+        ]
+      },
+      "representative_input": "并发相同批号"
+    },
+    {
+      "id": "2-atomic",
+      "task_type": "功能优化",
+      "capability_family": "多道事务",
+      "subject": "跨道提交集",
+      "state": "某一块冲突或全批可接纳",
+      "invariant": "未获整体许可时不得留下跨道半笔",
+      "observable": "回执与各道样点共同出现",
+      "primary_mechanism": "batch_transaction",
+      "workflow_ids": [
+        "commit"
+      ],
+      "source_anchors": [
+        "afterring/ingestion.py",
+        "afterring/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/ingestion.py",
+          "afterring/volume.py"
+        ],
+        "functions": [
+          "submit"
+        ]
+      },
+      "representative_input": "相同前置与冲突跨道样例"
+    },
+    {
+      "id": "2-correction",
+      "task_type": "功能优化",
+      "capability_family": "采样补交",
+      "subject": "补交及替换",
+      "state": "旧前置与生效修订分离",
+      "invariant": "陈旧前置阻止改写",
+      "observable": "后续窗口与整批冲突响应",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "correction"
+      ],
+      "source_anchors": [
+        "afterring/ingestion.py",
+        "afterring/samples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/ingestion.py",
+          "afterring/samples.py"
+        ],
+        "functions": [
+          "submit"
+        ]
+      },
+      "representative_input": "替换和无效前置对照"
+    },
+    {
+      "id": "2-withdraw",
+      "task_type": "功能优化",
+      "capability_family": "采样撤回",
+      "subject": "撤回标记",
+      "state": "旧样点尚在已有段",
+      "invariant": "最新撤回遮蔽历史值",
+      "observable": "现行显示缺块，旧视图读原值",
+      "primary_mechanism": "delete_removal",
+      "workflow_ids": [
+        "correction"
+      ],
+      "source_anchors": [
+        "afterring/layers.py",
+        "afterring/ingestion.py",
+        "afterring/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/layers.py",
+          "afterring/ingestion.py",
+          "afterring/windows.py"
+        ],
+        "functions": [
+          "resolve"
+        ]
+      },
+      "representative_input": "旧值与新撤回对照"
+    },
+    {
+      "id": "2-pin",
+      "task_type": "功能优化",
+      "capability_family": "观察隔离",
+      "subject": "固定与现行视图",
+      "state": "介入新写和压实",
+      "invariant": "已固定的层持续对应原修订",
+      "observable": "旧票内容与现行读的两个修订",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "observation"
+      ],
+      "source_anchors": [
+        "afterring/observations.py",
+        "afterring/volume.py",
+        "afterring/layers.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/observations.py",
+          "afterring/volume.py",
+          "afterring/layers.py"
+        ],
+        "functions": [
+          "capture"
+        ]
+      },
+      "representative_input": "同窗两修订"
+    },
+    {
+      "id": "2-release",
+      "task_type": "功能优化",
+      "capability_family": "观察生命周期",
+      "subject": "观察票句柄",
+      "state": "服务重开或显式释放",
+      "invariant": "旧票不能承载新读取",
+      "observable": "旧票请求返回不存在",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "observation"
+      ],
+      "source_anchors": [
+        "afterring/observations.py",
+        "afterring/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/observations.py",
+          "afterring/volume.py"
+        ],
+        "functions": [
+          "release"
+        ]
+      },
+      "representative_input": "释放及重开"
+    },
+    {
+      "id": "2-zero",
+      "task_type": "功能优化",
+      "capability_family": "空窗核查",
+      "subject": "零采样块",
+      "state": "零值与邻近缺块并存",
+      "invariant": "实有零块计入连续覆盖",
+      "observable": "区间结果区分已观察零值与缺块",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "coverage"
+      ],
+      "source_anchors": [
+        "afterring/coverage.py",
+        "afterring/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/coverage.py",
+          "afterring/windows.py"
+        ],
+        "functions": [
+          "inspect"
+        ]
+      },
+      "representative_input": "零块与两个缺口"
+    },
+    {
+      "id": "2-prefix",
+      "task_type": "功能优化",
+      "capability_family": "连续封存",
+      "subject": "单道交接界线",
+      "state": "补齐前后或边界过期",
+      "invariant": "每次推进只能覆盖实有采样",
+      "observable": "移动界线或返回阻塞段",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "seal"
+      ],
+      "source_anchors": [
+        "afterring/seals.py",
+        "afterring/coverage.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/seals.py",
+          "afterring/coverage.py"
+        ],
+        "functions": [
+          "advance"
+        ]
+      },
+      "representative_input": "同一待封段的两种分布"
+    },
+    {
+      "id": "2-wal-switch",
+      "task_type": "功能优化",
+      "capability_family": "日志换代",
+      "subject": "刷段时覆盖提交",
+      "state": "新日志入链而刷段尚未发布",
+      "invariant": "覆盖水位之前才允许回收",
+      "observable": "水位、活动日志与最新修订可分别观察",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "flush"
+      ],
+      "source_anchors": [
+        "afterring/maintenance.py",
+        "afterring/manifest.py",
+        "afterring/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/maintenance.py",
+          "afterring/manifest.py",
+          "afterring/journal.py"
+        ],
+        "functions": [
+          "flush"
+        ]
+      },
+      "representative_input": "有实际记录与空刷段"
+    },
+    {
+      "id": "2-compaction",
+      "task_type": "功能优化",
+      "capability_family": "层归并",
+      "subject": "不可变段集合",
+      "state": "背景归并与未刷写入并存",
+      "invariant": "发布切换仍保留新日志",
+      "observable": "压实占用、确认回执、固定读取",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "compact"
+      ],
+      "source_anchors": [
+        "afterring/maintenance.py",
+        "afterring/layers.py",
+        "afterring/sorted_run.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/maintenance.py",
+          "afterring/layers.py",
+          "afterring/sorted_run.py"
+        ],
+        "functions": [
+          "compact"
+        ]
+      },
+      "representative_input": "双段与已归并单段"
+    },
+    {
+      "id": "2-recovery",
+      "task_type": "功能优化",
+      "capability_family": "尾部恢复",
+      "subject": "活动日志末帧",
+      "state": "完整、残缺及失序记录",
+      "invariant": "完整异常拒绝，短尾可一次清理",
+      "observable": "重放计数、批次凭据和重开结果",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "afterring/recovery.py",
+        "afterring/journal.py",
+        "afterring/durable.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/recovery.py",
+          "afterring/journal.py",
+          "afterring/durable.py"
+        ],
+        "functions": [
+          "replay"
+        ]
+      },
+      "representative_input": "从同基卷构建尾部变化"
+    },
+    {
+      "id": "2-integrity",
+      "task_type": "功能优化",
+      "capability_family": "文件完整性",
+      "subject": "卷清单及查验范围",
+      "state": "清单引用的世代不同",
+      "invariant": "须有对应段且校验通过才允许读取",
+      "observable": "启动失败保留文件，正常卷可重放",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "afterring/manifest.py",
+        "afterring/recovery.py",
+        "afterring/sorted_run.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/manifest.py",
+          "afterring/recovery.py",
+          "afterring/sorted_run.py"
+        ],
+        "functions": [
+          "open_volume"
+        ]
+      },
+      "representative_input": "对照恢复样本"
+    },
+    {
+      "id": "2-export",
+      "task_type": "功能优化",
+      "capability_family": "窗口证据",
+      "subject": "摘要与窗口来源",
+      "state": "原票和现行窗口可能不同",
+      "invariant": "证据绑定来源和读取修订",
+      "observable": "交接证据可脱离卷复算",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "evidence"
+      ],
+      "source_anchors": [
+        "afterring/evidence.py",
+        "afterring/verify.py",
+        "afterring/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/evidence.py",
+          "afterring/verify.py",
+          "afterring/windows.py"
+        ],
+        "functions": [
+          "export"
+        ]
+      },
+      "representative_input": "同窗导出、改样后拒绝"
+    },
+    {
+      "id": "2-ownership",
+      "task_type": "功能优化",
+      "capability_family": "卷归属",
+      "subject": "持有者与作业",
+      "state": "竞争打开期间卷在服务",
+      "invariant": "单个进程才能修改给定目录",
+      "observable": "当前结果可读，第二次独立打开拒绝",
+      "primary_mechanism": "authorization",
+      "workflow_ids": [
+        "status"
+      ],
+      "source_anchors": [
+        "afterring/status.py",
+        "afterring/ownership.py",
+        "afterring/jobs.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/status.py",
+          "afterring/ownership.py",
+          "afterring/jobs.py"
+        ],
+        "functions": [
+          "acquire"
+        ]
+      },
+      "representative_input": "独立端口试开同卷"
+    },
+    {
+      "id": "3-geometry",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "采样时基",
+      "subject": "采集道几何",
+      "state": "新道登记或重复登记",
+      "invariant": "道原点与样点步长不可变",
+      "observable": "登记回执及固定视图里的两道几何",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "register"
+      ],
+      "source_anchors": [
+        "afterring/tracks.py",
+        "afterring/coordinates.py",
+        "afterring/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/tracks.py",
+          "afterring/coordinates.py",
+          "afterring/windows.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "representative_input": "合成不同采样步长"
+    },
+    {
+      "id": "3-replay-id",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "回执复用",
+      "subject": "同批重投",
+      "state": "相同批号的并发重试",
+      "invariant": "同内容只确认一次",
+      "observable": "相同提交序号，第二个返回原回执",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "commit"
+      ],
+      "source_anchors": [
+        "afterring/receipts.py",
+        "afterring/ingestion.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/receipts.py",
+          "afterring/ingestion.py"
+        ],
+        "functions": [
+          "existing"
+        ]
+      },
+      "representative_input": "并发相同批号"
+    },
+    {
+      "id": "3-atomic",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "多道事务",
+      "subject": "跨道提交集",
+      "state": "某一块冲突或全批可接纳",
+      "invariant": "未获整体许可时不得留下跨道半笔",
+      "observable": "回执与各道样点共同出现",
+      "primary_mechanism": "batch_transaction",
+      "workflow_ids": [
+        "commit"
+      ],
+      "source_anchors": [
+        "afterring/ingestion.py",
+        "afterring/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/ingestion.py",
+          "afterring/volume.py"
+        ],
+        "functions": [
+          "submit"
+        ]
+      },
+      "representative_input": "相同前置与冲突跨道样例"
+    },
+    {
+      "id": "3-correction",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "采样补交",
+      "subject": "补交及替换",
+      "state": "旧前置与生效修订分离",
+      "invariant": "陈旧前置阻止改写",
+      "observable": "后续窗口与整批冲突响应",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "correction"
+      ],
+      "source_anchors": [
+        "afterring/ingestion.py",
+        "afterring/samples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/ingestion.py",
+          "afterring/samples.py"
+        ],
+        "functions": [
+          "submit"
+        ]
+      },
+      "representative_input": "替换和无效前置对照"
+    },
+    {
+      "id": "3-withdraw",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "采样撤回",
+      "subject": "撤回标记",
+      "state": "旧样点尚在已有段",
+      "invariant": "最新撤回遮蔽历史值",
+      "observable": "现行显示缺块，旧视图读原值",
+      "primary_mechanism": "delete_removal",
+      "workflow_ids": [
+        "correction"
+      ],
+      "source_anchors": [
+        "afterring/layers.py",
+        "afterring/ingestion.py",
+        "afterring/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/layers.py",
+          "afterring/ingestion.py",
+          "afterring/windows.py"
+        ],
+        "functions": [
+          "resolve"
+        ]
+      },
+      "representative_input": "旧值与新撤回对照"
+    },
+    {
+      "id": "3-pin",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "观察隔离",
+      "subject": "固定与现行视图",
+      "state": "介入新写和压实",
+      "invariant": "已固定的层持续对应原修订",
+      "observable": "旧票内容与现行读的两个修订",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "observation"
+      ],
+      "source_anchors": [
+        "afterring/observations.py",
+        "afterring/volume.py",
+        "afterring/layers.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/observations.py",
+          "afterring/volume.py",
+          "afterring/layers.py"
+        ],
+        "functions": [
+          "capture"
+        ]
+      },
+      "representative_input": "同窗两修订"
+    },
+    {
+      "id": "3-release",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "观察生命周期",
+      "subject": "观察票句柄",
+      "state": "服务重开或显式释放",
+      "invariant": "旧票不能承载新读取",
+      "observable": "旧票请求返回不存在",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "observation"
+      ],
+      "source_anchors": [
+        "afterring/observations.py",
+        "afterring/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/observations.py",
+          "afterring/volume.py"
+        ],
+        "functions": [
+          "release"
+        ]
+      },
+      "representative_input": "释放及重开"
+    },
+    {
+      "id": "3-zero",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "空窗核查",
+      "subject": "零采样块",
+      "state": "零值与邻近缺块并存",
+      "invariant": "实有零块计入连续覆盖",
+      "observable": "区间结果区分已观察零值与缺块",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "coverage"
+      ],
+      "source_anchors": [
+        "afterring/coverage.py",
+        "afterring/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/coverage.py",
+          "afterring/windows.py"
+        ],
+        "functions": [
+          "inspect"
+        ]
+      },
+      "representative_input": "零块与两个缺口"
+    },
+    {
+      "id": "3-prefix",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "连续封存",
+      "subject": "单道交接界线",
+      "state": "补齐前后或边界过期",
+      "invariant": "每次推进只能覆盖实有采样",
+      "observable": "移动界线或返回阻塞段",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "seal"
+      ],
+      "source_anchors": [
+        "afterring/seals.py",
+        "afterring/coverage.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/seals.py",
+          "afterring/coverage.py"
+        ],
+        "functions": [
+          "advance"
+        ]
+      },
+      "representative_input": "同一待封段的两种分布"
+    },
+    {
+      "id": "3-wal-switch",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "日志换代",
+      "subject": "刷段时覆盖提交",
+      "state": "新日志入链而刷段尚未发布",
+      "invariant": "覆盖水位之前才允许回收",
+      "observable": "水位、活动日志与最新修订可分别观察",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "flush"
+      ],
+      "source_anchors": [
+        "afterring/maintenance.py",
+        "afterring/manifest.py",
+        "afterring/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/maintenance.py",
+          "afterring/manifest.py",
+          "afterring/journal.py"
+        ],
+        "functions": [
+          "flush"
+        ]
+      },
+      "representative_input": "有实际记录与空刷段"
+    },
+    {
+      "id": "3-compaction",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "层归并",
+      "subject": "不可变段集合",
+      "state": "背景归并与未刷写入并存",
+      "invariant": "发布切换仍保留新日志",
+      "observable": "压实占用、确认回执、固定读取",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "compact"
+      ],
+      "source_anchors": [
+        "afterring/maintenance.py",
+        "afterring/layers.py",
+        "afterring/sorted_run.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/maintenance.py",
+          "afterring/layers.py",
+          "afterring/sorted_run.py"
+        ],
+        "functions": [
+          "compact"
+        ]
+      },
+      "representative_input": "双段与已归并单段"
+    },
+    {
+      "id": "3-recovery",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "尾部恢复",
+      "subject": "活动日志末帧",
+      "state": "完整、残缺及失序记录",
+      "invariant": "完整异常拒绝，短尾可一次清理",
+      "observable": "重放计数、批次凭据和重开结果",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "afterring/recovery.py",
+        "afterring/journal.py",
+        "afterring/durable.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/recovery.py",
+          "afterring/journal.py",
+          "afterring/durable.py"
+        ],
+        "functions": [
+          "replay"
+        ]
+      },
+      "representative_input": "从同基卷构建尾部变化"
+    },
+    {
+      "id": "3-integrity",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "文件完整性",
+      "subject": "卷清单及查验范围",
+      "state": "清单引用的世代不同",
+      "invariant": "须有对应段且校验通过才允许读取",
+      "observable": "启动失败保留文件，正常卷可重放",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "afterring/manifest.py",
+        "afterring/recovery.py",
+        "afterring/sorted_run.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/manifest.py",
+          "afterring/recovery.py",
+          "afterring/sorted_run.py"
+        ],
+        "functions": [
+          "open_volume"
+        ]
+      },
+      "representative_input": "对照恢复样本"
+    },
+    {
+      "id": "3-export",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "窗口证据",
+      "subject": "摘要与窗口来源",
+      "state": "原票和现行窗口可能不同",
+      "invariant": "证据绑定来源和读取修订",
+      "observable": "交接证据可脱离卷复算",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "evidence"
+      ],
+      "source_anchors": [
+        "afterring/evidence.py",
+        "afterring/verify.py",
+        "afterring/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/evidence.py",
+          "afterring/verify.py",
+          "afterring/windows.py"
+        ],
+        "functions": [
+          "export"
+        ]
+      },
+      "representative_input": "同窗导出、改样后拒绝"
+    },
+    {
+      "id": "3-ownership",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "卷归属",
+      "subject": "持有者与作业",
+      "state": "竞争打开期间卷在服务",
+      "invariant": "单个进程才能修改给定目录",
+      "observable": "当前结果可读，第二次独立打开拒绝",
+      "primary_mechanism": "authorization",
+      "workflow_ids": [
+        "status"
+      ],
+      "source_anchors": [
+        "afterring/status.py",
+        "afterring/ownership.py",
+        "afterring/jobs.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/status.py",
+          "afterring/ownership.py",
+          "afterring/jobs.py"
+        ],
+        "functions": [
+          "acquire"
+        ]
+      },
+      "representative_input": "独立端口试开同卷"
+    },
+    {
+      "id": "4-geometry",
+      "task_type": "问题排查与诊断",
+      "capability_family": "采样时基",
+      "subject": "采集道几何",
+      "state": "新道登记或重复登记",
+      "invariant": "道原点与样点步长不可变",
+      "observable": "登记回执及固定视图里的两道几何",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "register"
+      ],
+      "source_anchors": [
+        "afterring/tracks.py",
+        "afterring/coordinates.py",
+        "afterring/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/tracks.py",
+          "afterring/coordinates.py",
+          "afterring/windows.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "representative_input": "合成不同采样步长"
+    },
+    {
+      "id": "4-replay-id",
+      "task_type": "问题排查与诊断",
+      "capability_family": "回执复用",
+      "subject": "同批重投",
+      "state": "相同批号的并发重试",
+      "invariant": "同内容只确认一次",
+      "observable": "相同提交序号，第二个返回原回执",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "commit"
+      ],
+      "source_anchors": [
+        "afterring/receipts.py",
+        "afterring/ingestion.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/receipts.py",
+          "afterring/ingestion.py"
+        ],
+        "functions": [
+          "existing"
+        ]
+      },
+      "representative_input": "并发相同批号"
+    },
+    {
+      "id": "4-atomic",
+      "task_type": "问题排查与诊断",
+      "capability_family": "多道事务",
+      "subject": "跨道提交集",
+      "state": "某一块冲突或全批可接纳",
+      "invariant": "未获整体许可时不得留下跨道半笔",
+      "observable": "回执与各道样点共同出现",
+      "primary_mechanism": "batch_transaction",
+      "workflow_ids": [
+        "commit"
+      ],
+      "source_anchors": [
+        "afterring/ingestion.py",
+        "afterring/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/ingestion.py",
+          "afterring/volume.py"
+        ],
+        "functions": [
+          "submit"
+        ]
+      },
+      "representative_input": "相同前置与冲突跨道样例"
+    },
+    {
+      "id": "4-correction",
+      "task_type": "问题排查与诊断",
+      "capability_family": "采样补交",
+      "subject": "补交及替换",
+      "state": "旧前置与生效修订分离",
+      "invariant": "陈旧前置阻止改写",
+      "observable": "后续窗口与整批冲突响应",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "correction"
+      ],
+      "source_anchors": [
+        "afterring/ingestion.py",
+        "afterring/samples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/ingestion.py",
+          "afterring/samples.py"
+        ],
+        "functions": [
+          "submit"
+        ]
+      },
+      "representative_input": "替换和无效前置对照"
+    },
+    {
+      "id": "4-withdraw",
+      "task_type": "问题排查与诊断",
+      "capability_family": "采样撤回",
+      "subject": "撤回标记",
+      "state": "旧样点尚在已有段",
+      "invariant": "最新撤回遮蔽历史值",
+      "observable": "现行显示缺块，旧视图读原值",
+      "primary_mechanism": "delete_removal",
+      "workflow_ids": [
+        "correction"
+      ],
+      "source_anchors": [
+        "afterring/layers.py",
+        "afterring/ingestion.py",
+        "afterring/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/layers.py",
+          "afterring/ingestion.py",
+          "afterring/windows.py"
+        ],
+        "functions": [
+          "resolve"
+        ]
+      },
+      "representative_input": "旧值与新撤回对照"
+    },
+    {
+      "id": "4-pin",
+      "task_type": "问题排查与诊断",
+      "capability_family": "观察隔离",
+      "subject": "固定与现行视图",
+      "state": "介入新写和压实",
+      "invariant": "已固定的层持续对应原修订",
+      "observable": "旧票内容与现行读的两个修订",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "observation"
+      ],
+      "source_anchors": [
+        "afterring/observations.py",
+        "afterring/volume.py",
+        "afterring/layers.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/observations.py",
+          "afterring/volume.py",
+          "afterring/layers.py"
+        ],
+        "functions": [
+          "capture"
+        ]
+      },
+      "representative_input": "同窗两修订"
+    },
+    {
+      "id": "4-release",
+      "task_type": "问题排查与诊断",
+      "capability_family": "观察生命周期",
+      "subject": "观察票句柄",
+      "state": "服务重开或显式释放",
+      "invariant": "旧票不能承载新读取",
+      "observable": "旧票请求返回不存在",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "observation"
+      ],
+      "source_anchors": [
+        "afterring/observations.py",
+        "afterring/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/observations.py",
+          "afterring/volume.py"
+        ],
+        "functions": [
+          "release"
+        ]
+      },
+      "representative_input": "释放及重开"
+    },
+    {
+      "id": "4-zero",
+      "task_type": "问题排查与诊断",
+      "capability_family": "空窗核查",
+      "subject": "零采样块",
+      "state": "零值与邻近缺块并存",
+      "invariant": "实有零块计入连续覆盖",
+      "observable": "区间结果区分已观察零值与缺块",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "coverage"
+      ],
+      "source_anchors": [
+        "afterring/coverage.py",
+        "afterring/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/coverage.py",
+          "afterring/windows.py"
+        ],
+        "functions": [
+          "inspect"
+        ]
+      },
+      "representative_input": "零块与两个缺口"
+    },
+    {
+      "id": "4-prefix",
+      "task_type": "问题排查与诊断",
+      "capability_family": "连续封存",
+      "subject": "单道交接界线",
+      "state": "补齐前后或边界过期",
+      "invariant": "每次推进只能覆盖实有采样",
+      "observable": "移动界线或返回阻塞段",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "seal"
+      ],
+      "source_anchors": [
+        "afterring/seals.py",
+        "afterring/coverage.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/seals.py",
+          "afterring/coverage.py"
+        ],
+        "functions": [
+          "advance"
+        ]
+      },
+      "representative_input": "同一待封段的两种分布"
+    },
+    {
+      "id": "4-wal-switch",
+      "task_type": "问题排查与诊断",
+      "capability_family": "日志换代",
+      "subject": "刷段时覆盖提交",
+      "state": "新日志入链而刷段尚未发布",
+      "invariant": "覆盖水位之前才允许回收",
+      "observable": "水位、活动日志与最新修订可分别观察",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "flush"
+      ],
+      "source_anchors": [
+        "afterring/maintenance.py",
+        "afterring/manifest.py",
+        "afterring/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/maintenance.py",
+          "afterring/manifest.py",
+          "afterring/journal.py"
+        ],
+        "functions": [
+          "flush"
+        ]
+      },
+      "representative_input": "有实际记录与空刷段"
+    },
+    {
+      "id": "4-compaction",
+      "task_type": "问题排查与诊断",
+      "capability_family": "层归并",
+      "subject": "不可变段集合",
+      "state": "背景归并与未刷写入并存",
+      "invariant": "发布切换仍保留新日志",
+      "observable": "压实占用、确认回执、固定读取",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "compact"
+      ],
+      "source_anchors": [
+        "afterring/maintenance.py",
+        "afterring/layers.py",
+        "afterring/sorted_run.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/maintenance.py",
+          "afterring/layers.py",
+          "afterring/sorted_run.py"
+        ],
+        "functions": [
+          "compact"
+        ]
+      },
+      "representative_input": "双段与已归并单段"
+    },
+    {
+      "id": "4-recovery",
+      "task_type": "问题排查与诊断",
+      "capability_family": "尾部恢复",
+      "subject": "活动日志末帧",
+      "state": "完整、残缺及失序记录",
+      "invariant": "完整异常拒绝，短尾可一次清理",
+      "observable": "重放计数、批次凭据和重开结果",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "afterring/recovery.py",
+        "afterring/journal.py",
+        "afterring/durable.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/recovery.py",
+          "afterring/journal.py",
+          "afterring/durable.py"
+        ],
+        "functions": [
+          "replay"
+        ]
+      },
+      "representative_input": "从同基卷构建尾部变化"
+    },
+    {
+      "id": "4-integrity",
+      "task_type": "问题排查与诊断",
+      "capability_family": "文件完整性",
+      "subject": "卷清单及查验范围",
+      "state": "清单引用的世代不同",
+      "invariant": "须有对应段且校验通过才允许读取",
+      "observable": "启动失败保留文件，正常卷可重放",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "afterring/manifest.py",
+        "afterring/recovery.py",
+        "afterring/sorted_run.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/manifest.py",
+          "afterring/recovery.py",
+          "afterring/sorted_run.py"
+        ],
+        "functions": [
+          "open_volume"
+        ]
+      },
+      "representative_input": "对照恢复样本"
+    },
+    {
+      "id": "4-export",
+      "task_type": "问题排查与诊断",
+      "capability_family": "窗口证据",
+      "subject": "摘要与窗口来源",
+      "state": "原票和现行窗口可能不同",
+      "invariant": "证据绑定来源和读取修订",
+      "observable": "交接证据可脱离卷复算",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "evidence"
+      ],
+      "source_anchors": [
+        "afterring/evidence.py",
+        "afterring/verify.py",
+        "afterring/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/evidence.py",
+          "afterring/verify.py",
+          "afterring/windows.py"
+        ],
+        "functions": [
+          "export"
+        ]
+      },
+      "representative_input": "同窗导出、改样后拒绝"
+    },
+    {
+      "id": "4-ownership",
+      "task_type": "问题排查与诊断",
+      "capability_family": "卷归属",
+      "subject": "持有者与作业",
+      "state": "竞争打开期间卷在服务",
+      "invariant": "单个进程才能修改给定目录",
+      "observable": "当前结果可读，第二次独立打开拒绝",
+      "primary_mechanism": "authorization",
+      "workflow_ids": [
+        "status"
+      ],
+      "source_anchors": [
+        "afterring/status.py",
+        "afterring/ownership.py",
+        "afterring/jobs.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/status.py",
+          "afterring/ownership.py",
+          "afterring/jobs.py"
+        ],
+        "functions": [
+          "acquire"
+        ]
+      },
+      "representative_input": "独立端口试开同卷"
+    },
+    {
+      "id": "5-geometry",
+      "task_type": "泛Agent需求",
+      "capability_family": "采样时基",
+      "subject": "采集道几何",
+      "state": "新道登记或重复登记",
+      "invariant": "道原点与样点步长不可变",
+      "observable": "登记回执及固定视图里的两道几何",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "register"
+      ],
+      "source_anchors": [
+        "afterring/tracks.py",
+        "afterring/coordinates.py",
+        "afterring/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/tracks.py",
+          "afterring/coordinates.py",
+          "afterring/windows.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "representative_input": "合成不同采样步长"
+    },
+    {
+      "id": "5-replay-id",
+      "task_type": "泛Agent需求",
+      "capability_family": "回执复用",
+      "subject": "同批重投",
+      "state": "相同批号的并发重试",
+      "invariant": "同内容只确认一次",
+      "observable": "相同提交序号，第二个返回原回执",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "commit"
+      ],
+      "source_anchors": [
+        "afterring/receipts.py",
+        "afterring/ingestion.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/receipts.py",
+          "afterring/ingestion.py"
+        ],
+        "functions": [
+          "existing"
+        ]
+      },
+      "representative_input": "并发相同批号"
+    },
+    {
+      "id": "5-atomic",
+      "task_type": "泛Agent需求",
+      "capability_family": "多道事务",
+      "subject": "跨道提交集",
+      "state": "某一块冲突或全批可接纳",
+      "invariant": "未获整体许可时不得留下跨道半笔",
+      "observable": "回执与各道样点共同出现",
+      "primary_mechanism": "batch_transaction",
+      "workflow_ids": [
+        "commit"
+      ],
+      "source_anchors": [
+        "afterring/ingestion.py",
+        "afterring/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/ingestion.py",
+          "afterring/volume.py"
+        ],
+        "functions": [
+          "submit"
+        ]
+      },
+      "representative_input": "相同前置与冲突跨道样例"
+    },
+    {
+      "id": "5-correction",
+      "task_type": "泛Agent需求",
+      "capability_family": "采样补交",
+      "subject": "补交及替换",
+      "state": "旧前置与生效修订分离",
+      "invariant": "陈旧前置阻止改写",
+      "observable": "后续窗口与整批冲突响应",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "correction"
+      ],
+      "source_anchors": [
+        "afterring/ingestion.py",
+        "afterring/samples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/ingestion.py",
+          "afterring/samples.py"
+        ],
+        "functions": [
+          "submit"
+        ]
+      },
+      "representative_input": "替换和无效前置对照"
+    },
+    {
+      "id": "5-withdraw",
+      "task_type": "泛Agent需求",
+      "capability_family": "采样撤回",
+      "subject": "撤回标记",
+      "state": "旧样点尚在已有段",
+      "invariant": "最新撤回遮蔽历史值",
+      "observable": "现行显示缺块，旧视图读原值",
+      "primary_mechanism": "delete_removal",
+      "workflow_ids": [
+        "correction"
+      ],
+      "source_anchors": [
+        "afterring/layers.py",
+        "afterring/ingestion.py",
+        "afterring/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/layers.py",
+          "afterring/ingestion.py",
+          "afterring/windows.py"
+        ],
+        "functions": [
+          "resolve"
+        ]
+      },
+      "representative_input": "旧值与新撤回对照"
+    },
+    {
+      "id": "5-pin",
+      "task_type": "泛Agent需求",
+      "capability_family": "观察隔离",
+      "subject": "固定与现行视图",
+      "state": "介入新写和压实",
+      "invariant": "已固定的层持续对应原修订",
+      "observable": "旧票内容与现行读的两个修订",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "observation"
+      ],
+      "source_anchors": [
+        "afterring/observations.py",
+        "afterring/volume.py",
+        "afterring/layers.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/observations.py",
+          "afterring/volume.py",
+          "afterring/layers.py"
+        ],
+        "functions": [
+          "capture"
+        ]
+      },
+      "representative_input": "同窗两修订"
+    },
+    {
+      "id": "5-release",
+      "task_type": "泛Agent需求",
+      "capability_family": "观察生命周期",
+      "subject": "观察票句柄",
+      "state": "服务重开或显式释放",
+      "invariant": "旧票不能承载新读取",
+      "observable": "旧票请求返回不存在",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "observation"
+      ],
+      "source_anchors": [
+        "afterring/observations.py",
+        "afterring/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/observations.py",
+          "afterring/volume.py"
+        ],
+        "functions": [
+          "release"
+        ]
+      },
+      "representative_input": "释放及重开"
+    },
+    {
+      "id": "5-zero",
+      "task_type": "泛Agent需求",
+      "capability_family": "空窗核查",
+      "subject": "零采样块",
+      "state": "零值与邻近缺块并存",
+      "invariant": "实有零块计入连续覆盖",
+      "observable": "区间结果区分已观察零值与缺块",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "coverage"
+      ],
+      "source_anchors": [
+        "afterring/coverage.py",
+        "afterring/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/coverage.py",
+          "afterring/windows.py"
+        ],
+        "functions": [
+          "inspect"
+        ]
+      },
+      "representative_input": "零块与两个缺口"
+    },
+    {
+      "id": "5-prefix",
+      "task_type": "泛Agent需求",
+      "capability_family": "连续封存",
+      "subject": "单道交接界线",
+      "state": "补齐前后或边界过期",
+      "invariant": "每次推进只能覆盖实有采样",
+      "observable": "移动界线或返回阻塞段",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "seal"
+      ],
+      "source_anchors": [
+        "afterring/seals.py",
+        "afterring/coverage.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/seals.py",
+          "afterring/coverage.py"
+        ],
+        "functions": [
+          "advance"
+        ]
+      },
+      "representative_input": "同一待封段的两种分布"
+    },
+    {
+      "id": "5-wal-switch",
+      "task_type": "泛Agent需求",
+      "capability_family": "日志换代",
+      "subject": "刷段时覆盖提交",
+      "state": "新日志入链而刷段尚未发布",
+      "invariant": "覆盖水位之前才允许回收",
+      "observable": "水位、活动日志与最新修订可分别观察",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "flush"
+      ],
+      "source_anchors": [
+        "afterring/maintenance.py",
+        "afterring/manifest.py",
+        "afterring/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/maintenance.py",
+          "afterring/manifest.py",
+          "afterring/journal.py"
+        ],
+        "functions": [
+          "flush"
+        ]
+      },
+      "representative_input": "有实际记录与空刷段"
+    },
+    {
+      "id": "5-compaction",
+      "task_type": "泛Agent需求",
+      "capability_family": "层归并",
+      "subject": "不可变段集合",
+      "state": "背景归并与未刷写入并存",
+      "invariant": "发布切换仍保留新日志",
+      "observable": "压实占用、确认回执、固定读取",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "compact"
+      ],
+      "source_anchors": [
+        "afterring/maintenance.py",
+        "afterring/layers.py",
+        "afterring/sorted_run.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/maintenance.py",
+          "afterring/layers.py",
+          "afterring/sorted_run.py"
+        ],
+        "functions": [
+          "compact"
+        ]
+      },
+      "representative_input": "双段与已归并单段"
+    },
+    {
+      "id": "5-recovery",
+      "task_type": "泛Agent需求",
+      "capability_family": "尾部恢复",
+      "subject": "活动日志末帧",
+      "state": "完整、残缺及失序记录",
+      "invariant": "完整异常拒绝，短尾可一次清理",
+      "observable": "重放计数、批次凭据和重开结果",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "afterring/recovery.py",
+        "afterring/journal.py",
+        "afterring/durable.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/recovery.py",
+          "afterring/journal.py",
+          "afterring/durable.py"
+        ],
+        "functions": [
+          "replay"
+        ]
+      },
+      "representative_input": "从同基卷构建尾部变化"
+    },
+    {
+      "id": "5-integrity",
+      "task_type": "泛Agent需求",
+      "capability_family": "文件完整性",
+      "subject": "卷清单及查验范围",
+      "state": "清单引用的世代不同",
+      "invariant": "须有对应段且校验通过才允许读取",
+      "observable": "启动失败保留文件，正常卷可重放",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "afterring/manifest.py",
+        "afterring/recovery.py",
+        "afterring/sorted_run.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/manifest.py",
+          "afterring/recovery.py",
+          "afterring/sorted_run.py"
+        ],
+        "functions": [
+          "open_volume"
+        ]
+      },
+      "representative_input": "对照恢复样本"
+    },
+    {
+      "id": "5-export",
+      "task_type": "泛Agent需求",
+      "capability_family": "窗口证据",
+      "subject": "摘要与窗口来源",
+      "state": "原票和现行窗口可能不同",
+      "invariant": "证据绑定来源和读取修订",
+      "observable": "交接证据可脱离卷复算",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "evidence"
+      ],
+      "source_anchors": [
+        "afterring/evidence.py",
+        "afterring/verify.py",
+        "afterring/windows.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/evidence.py",
+          "afterring/verify.py",
+          "afterring/windows.py"
+        ],
+        "functions": [
+          "export"
+        ]
+      },
+      "representative_input": "同窗导出、改样后拒绝"
+    },
+    {
+      "id": "5-ownership",
+      "task_type": "泛Agent需求",
+      "capability_family": "卷归属",
+      "subject": "持有者与作业",
+      "state": "竞争打开期间卷在服务",
+      "invariant": "单个进程才能修改给定目录",
+      "observable": "当前结果可读，第二次独立打开拒绝",
+      "primary_mechanism": "authorization",
+      "workflow_ids": [
+        "status"
+      ],
+      "source_anchors": [
+        "afterring/status.py",
+        "afterring/ownership.py",
+        "afterring/jobs.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "afterring/status.py",
+          "afterring/ownership.py",
+          "afterring/jobs.py"
+        ],
+        "functions": [
+          "acquire"
+        ]
+      },
+      "representative_input": "独立端口试开同卷"
+    }
+  ]
+}

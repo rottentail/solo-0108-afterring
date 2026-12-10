@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>余振采样卷</title>
+  <link rel="stylesheet" href="/afterring/app.css">
+  <script type="module" src="/afterring/boot.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="identity"><span class="mark" aria-hidden="true">∿</span><strong>余振采样卷</strong></div>
+    <p id="head" class="number" role="status">正在打开采样卷</p>
+  </header>
+  <main>
+    <section class="review" aria-labelledby="review-title">
+      <div class="review-heading">
+        <div><h1 id="review-title">采样窗口</h1><p id="geometry">选择采集道以查看样点和缺块。</p></div>
+        <button id="sample" class="secondary" type="button">载入演示采样</button>
+      </div>
+      <form id="window" class="window-form">
+        <label class="track-pick">采集道<select name="track" required></select></label>
+        <label>起始块<input name="start" type="number" value="0" min="0" required></label>
+        <label>终止块（不含）<input name="end" type="number" value="12" min="1" required></label>
+        <button>查看窗口</button>
+      </form>
+      <div class="trace">
+        <div id="view-label" class="view-label">现行视图</div>
+        <canvas id="trace" aria-label="采样曲线，缺块处断开"></canvas>
+        <p id="trace-note" class="number">暂无窗口</p>
+      </div>
+      <div id="facts" class="facts"><p>请先登记采集道或载入演示采样。</p></div>
+      <div id="blocks" class="blocks" aria-label="采样块位置"></div>
+      <div class="actions">
+        <button id="observe" class="secondary">固定观察票</button>
+        <button id="export" class="secondary">导出窗口证据</button>
+        <label class="file-button">校验证据<input id="verify" type="file" accept=".json,application/json"></label>
+      </div>
+    </section>
+    <aside aria-label="采集与维护">
+      <details class="panel" open>
+        <summary>封存交接</summary>
+        <p>从当前界线封存至指定块，窗口中有缺块时请先补齐。</p>
+        <form id="seal" class="inline-form">
+          <label>封存终点（不含）<input name="end" type="number" value="2" min="1" required></label>
+          <button>封存选中道</button>
+        </form>
+      </details>
+      <details class="panel">
+        <summary>接续采集</summary>
+        <form id="register" class="register">
+          <label>采集道<input name="track" placeholder="coil-a" required></label>
+          <label>原点（微秒）<input name="origin_us" type="number" min="0" value="0" required></label>
+          <label>样点间隔（微秒）<input name="period_us" type="number" min="1" value="250" required></label>
+          <label>每块样点数<input name="width" type="number" min="1" max="64" value="8" required></label>
+          <button>登记采集道</button>
+        </form>
+        <form id="batch" class="batch-form">
+          <label>批号<input name="batch" required></label>
+          <label>块内容（JSON）<textarea name="blocks" rows="4" required placeholder="[{&quot;track&quot;:&quot;coil-a&quot;,&quot;index&quot;:0,&quot;expected&quot;:0,&quot;samples&quot;:[0]}]"></textarea></label>
+          <div class="actions"><button>原子提交</button><button id="receipt" class="secondary" type="button">查批次回执</button></div>
+        </form>
+      </details>
+      <details class="panel" open>
+        <summary>卷维护</summary>
+        <dl id="storage" class="storage"></dl>
+        <div class="actions"><button class="secondary" data-job="flush">刷段</button><button class="secondary" data-job="compact">压实</button></div>
+        <p id="job" role="status"></p>
+      </details>
+      <p id="feedback" role="status" aria-live="polite"></p>
+    </aside>
+  </main>
+</body>
+</html>

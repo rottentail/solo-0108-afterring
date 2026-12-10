@@ -1,0 +1,58 @@
+{
+  "language": "Python + HTML/CSS/JavaScript",
+  "project_shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".css",
+    ".js"
+  ],
+  "build_command": "python3 -m compileall -q afterring examples",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "register",
+      "command": "python3 examples/walkthrough.py"
+    },
+    {
+      "workflow_id": "commit",
+      "command": "python3 examples/walkthrough.py"
+    },
+    {
+      "workflow_id": "correction",
+      "command": "python3 examples/walkthrough.py"
+    },
+    {
+      "workflow_id": "observation",
+      "command": "python3 examples/walkthrough.py"
+    },
+    {
+      "workflow_id": "coverage",
+      "command": "python3 examples/walkthrough.py"
+    },
+    {
+      "workflow_id": "seal",
+      "command": "python3 examples/walkthrough.py"
+    },
+    {
+      "workflow_id": "flush",
+      "command": "python3 examples/walkthrough.py"
+    },
+    {
+      "workflow_id": "compact",
+      "command": "python3 examples/overlap.py --rows 8192"
+    },
+    {
+      "workflow_id": "recovery",
+      "command": "python3 examples/walkthrough.py"
+    },
+    {
+      "workflow_id": "evidence",
+      "command": "python3 examples/walkthrough.py"
+    },
+    {
+      "workflow_id": "status",
+      "command": "python3 examples/walkthrough.py"
+    }
+  ]
+}
