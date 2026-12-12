@@ -1,4 +1,4 @@
-from . import evidence, ingestion, receipts, seals, status, tracks, verify, windows
+from . import evidence, ingestion, receipts, resupply, seals, status, tracks, verify, windows
 from .errors import RequestError
 from .jobs import Jobs
 from .volume import Volume
@@ -19,6 +19,8 @@ class Service:
             return self.jobs.submit(body.get("kind"))
         if action == "verify":
             return verify.verify(body)
+        if action == "resupply":
+            return resupply.plan(self.volume, body)
         if action == "observations":
             if "release" in body:
                 return self.volume.release_observation(body["release"])

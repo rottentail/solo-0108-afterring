@@ -62,6 +62,16 @@
         </form>
       </details>
       <details class="panel" open>
+        <summary>补投安排</summary>
+        <p>只读核对：给出批号、原样内容、预期块修订和依赖前批。同一观察窗口内结论一致，不改动卷。</p>
+        <form id="resupply" class="batch-form">
+          <label>补投清单（JSON）<textarea name="plan" rows="6" placeholder='{"batches": [{"batch": "pulse-01", "blocks": [{"track": "coil-a", "index": 0, "expected": 0, "samples": [0]}]}]}'></textarea></label>
+          <div class="actions"><button>核对安排</button><button id="resupply-sample" class="secondary" type="button">填入演示清单</button></div>
+        </form>
+        <div id="plan-summary" class="plan-summary" role="status"></div>
+        <ol id="plan-batches" class="plan-batches"></ol>
+      </details>
+      <details class="panel" open>
         <summary>卷维护</summary>
         <dl id="storage" class="storage"></dl>
         <div class="actions"><button class="secondary" data-job="flush">刷段</button><button class="secondary" data-job="compact">压实</button></div>

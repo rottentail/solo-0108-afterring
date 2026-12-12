@@ -90,6 +90,66 @@ handle("#seal", async form => {
   const result = await api("seals", {}, {track: picker.value, expected: data.sealed_to, end: form.elements.end.valueAsNumber});
   await refresh(); report(`已封存 ${result.track} 至 ${result.sealed_to} · 修订 ${result.seq}`);
 }, "submit");
+
+const labels = {confirmed: "已确认", ready: "可照原样投", waiting: "等待前批", blocked: "被前批阻断", redo: "需值班员重做"};
+const causes = {receipt: "原回执可疑", block: "块位置不符", dependency: "前批阻断",
+  dependency_order: "等前批先投", dependency_unconfirmed: "前批尚未确认", plan: "清单冲突"};
+
+function cite(entry) {
+  const evidence = entry.evidence || [];
+  if (!evidence.length) return entry.status === "ready" ? "按当前修订可原样投" : "无";
+  return evidence.map(item => {
+    if (item.source === "receipt") {
+      return `回执 ${item.batch} seq ${item.seq}${item.reason ? ` · ${item.reason}` : ""}`;
+    }
+    if (item.source === "dependency") {
+      const root = item.root ? ` · 起于 ${item.root.batch}` : "";
+      return `依赖 ${item.batch}（${item.state}）${root}`;
+    }
+    if (item.source === "plan") return `清单 ${item.reason}`;
+    return `块 ${item.track}#${item.index} · ${item.reason}`;
+  }).join("；");
+}
+
+function showPlan(plan) {
+  const summary = `共 ${plan.summary.batches} 批 · 已确认 ${plan.summary.confirmed} · 可投 ${plan.summary.ready}`
+    + ` · 等待 ${plan.summary.waiting} · 阻断 ${plan.summary.blocked} · 重做 ${plan.summary.redo}`
+    + ` · 视图修订 ${plan.view.seq}`;
+  el("#plan-summary").textContent = summary;
+  const rows = plan.batches.map(entry => {
+    const item = document.createElement("li");
+    item.className = `plan-batch ${entry.status}`;
+    const head = document.createElement("strong");
+    head.textContent = `${entry.batch} · ${labels[entry.status] || entry.status}`;
+    const basis = document.createElement("span");
+    basis.className = "number";
+    basis.textContent = `${causes[entry.cause] ? causes[entry.cause] + " · " : ""}${cite(entry)}`
+      + (entry.stopped_after ? ` · 停于 ${entry.stopped_after}` : "");
+    item.append(head, basis);
+    return item;
+  });
+  el("#plan-batches").replaceChildren(...rows);
+  const order = plan.replay.length ? plan.replay.map(entry => entry.batch).join(" → ") : "无";
+  report(`补投安排：${order}`);
+}
+
+handle("#resupply-sample", async () => {
+  const receipt = el("#batch input").value || "pulse-demo-01";
+  const lane = picker.value || "coil-a";
+  el("#resupply textarea").value = JSON.stringify({batches: [
+    {batch: receipt, blocks: [{track: lane, index: 0, expected: 0, samples: [0, 0, 0, 0]}]},
+    {batch: `${receipt}-next`, blocks: [{track: lane, index: 2, expected: 0, samples: [0, 0, 0, 0]}],
+     depends_on: [receipt]},
+  ]}, null, 2);
+  report("已填入演示清单，请按盒端记录核对内容后提交");
+});
+
+handle("#resupply", async form => {
+  const body = JSON.parse(Object.fromEntries(new FormData(form)).plan);
+  if (ticket) body.ticket = ticket;
+  showPlan(await api("resupply", {}, body));
+}, "submit");
+
 for (const kind of ["flush", "compact"]) handle(`[data-job=${kind}]`, async () => { await job(kind); await status(); });
 handle("#sample", async () => {
   const name = "coil-a";
