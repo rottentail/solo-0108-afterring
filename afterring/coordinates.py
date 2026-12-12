@@ -18,11 +18,11 @@ def track_name(value):
     return value
 
 
-def window(start, end):
+def window(start, end, limit=512):
     start = number(start, "起点", 0, MAX_BLOCK - 1)
     end = number(end, "终点", start + 1, MAX_BLOCK)
-    if end - start > 512:
-        raise RequestError(400, "window_limit", "单窗最多读取 512 块")
+    if end - start > limit:
+        raise RequestError(400, "window_limit", f"单窗最多读取 {limit} 块")
     return start, end
 
 

@@ -1,4 +1,4 @@
-import {api, download} from "./api.js";
+import {api, apiStream, download, downloadBytes} from "./api.js";
 import {job, status} from "./console.js";
 import {render} from "./window.js";
 
@@ -57,7 +57,14 @@ handle("#export", async () => {
   if (!displayed) throw new Error("请先读取窗口");
   const data = await api("evidence", displayed);
   download(`afterring-${data.window.geometry.track}-${data.window.seq}.json`, data);
-  report(`已导出修订 ${data.window.seq} 的窗口证据`);
+  report(`已导出修订 ${data.window.seq} 的窗口证据（afterring-evidence/1）`);
+});
+handle("#export-stream", async () => {
+  if (!displayed) throw new Error("请先读取窗口");
+  const response = await apiStream("evidence_stream", displayed);
+  const blob = await response.blob();
+  downloadBytes(`afterring-${displayed.track}-${displayed.start}-${displayed.end}.are2`, blob);
+  report(`已导出分帧流式证据（afterring-evidence/2），${blob.size} 字节`);
 });
 handle("#verify", async input => {
   const file = input.files[0];
@@ -66,6 +73,17 @@ handle("#verify", async input => {
     if (file.size > 512 * 1024) throw new Error("证据文件超界");
     const data = await api("verify", {}, JSON.parse(await file.text()));
     report(`证据通过 · ${data.track} · 修订 ${data.seq} · ${data.present} 块`);
+  } finally { input.value = ""; }
+}, "change");
+handle("#verify-stream", async input => {
+  const file = input.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 4 * 1024 * 1024) throw new Error("流式证据文件超界");
+    const bytes = await file.arrayBuffer();
+    const data = await (await apiStream("verify_stream", {}, bytes)).json();
+    const gaps = data.missing.length ? ` · 缺块 ${data.missing.map(([a,b]) => `[${a}, ${b})`).join("、")}` : " · 窗口完整";
+    report(`流式证据通过 · ${data.track} · 修订 ${data.seq} · ${data.present} 块${gaps}`);
   } finally { input.value = ""; }
 }, "change");
 handle("#register", async form => {

@@ -5,6 +5,7 @@ from .errors import RequestError
 
 
 PREFIX = "/afterring/v1/"
+STREAM_ACTIONS = {"verify_stream"}
 
 
 def target(raw):
@@ -38,3 +39,17 @@ def body(headers, stream):
         return result
     except (UnicodeError, ValueError, RecursionError) as error:
         raise RequestError(400, "invalid_json", "无法解析 JSON 请求") from error
+
+
+def raw_body(headers, stream, limit):
+    """读取流式证据等二进制请求体，不做任何 JSON 解析。"""
+    try:
+        length = int(headers.get("Content-Length", "0"))
+        if not 0 < length <= limit:
+            raise RequestError(413, "body_limit", "请求体大小超界")
+        data = stream.read(length)
+        if len(data) != length:
+            raise ValueError("请求体未读完")
+        return data
+    except ValueError as error:
+        raise RequestError(400, "invalid_body", "无法读取二进制请求") from error

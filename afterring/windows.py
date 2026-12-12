@@ -4,9 +4,9 @@ from .seals import boundary
 from .tracks import require
 
 
-def read(view, name, start, end, include_samples=True):
+def read(view, name, start, end, include_samples=True, limit=512):
     name = track_name(name)
-    start, end = window(start, end)
+    start, end = window(start, end, limit)
     geometry = require(view.row, name)
     result = {
         "volume": view.volume, "seq": view.seq, "geometry": geometry,

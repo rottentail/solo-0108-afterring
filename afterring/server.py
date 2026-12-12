@@ -4,7 +4,7 @@ from pathlib import Path
 from socket import timeout
 import sys
 
-from . import encoding, request, static
+from . import encoding, request, static, streaming
 from .errors import RequestError, StorageError
 from .service import Service
 
@@ -28,10 +28,16 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith(request.PREFIX):
             action = path.removeprefix(request.PREFIX)
             if self.command == "POST":
-                result = self.server.service.command(action, request.body(self.headers, self.rfile))
+                if action in request.STREAM_ACTIONS:
+                    body = request.raw_body(self.headers, self.rfile, streaming.MAX_BODY)
+                else:
+                    body = request.body(self.headers, self.rfile)
+                result = self.server.service.command(action, body)
             else:
                 result = self.server.service.query(action, params)
             if result is not None:
+                if isinstance(result, bytes):
+                    return 200, result, "application/octet-stream"
                 return 200, encoding.canonical(result), "application/json; charset=utf-8"
         elif self.command == "GET":
             asset = static.asset(path)

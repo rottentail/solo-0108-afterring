@@ -12,9 +12,29 @@ export async function api(action, query = {}, payload) {
   return data;
 }
 
+export async function apiStream(action, query, payload) {
+  const search = new URLSearchParams(query);
+  const response = await fetch(`/afterring/v1/${action}?${search}`, payload === undefined ? {} : {
+    method: "POST", headers: {"Content-Type": "application/octet-stream"}, body: payload,
+  });
+  if (!response.ok) {
+    const data = await response.json();
+    throw new Error(data.message);
+  }
+  return response;
+}
+
 export function download(name, value) {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], {type: "application/json"}));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+export function downloadBytes(name, value) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([value], {type: "application/octet-stream"}));
   link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
