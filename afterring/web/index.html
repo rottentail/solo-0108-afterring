@@ -37,6 +37,25 @@
         <label class="file-button">校验证据<input id="verify" type="file" accept=".json,application/json"></label>
       </div>
     </section>
+    <section class="review parallel" aria-labelledby="parallel-title">
+      <div class="review-heading">
+        <div><h2 id="parallel-title">并排复核</h2><p id="parallel-summary">选择最多四道并给出微秒半开区间，在同一时间轴上对照。</p></div>
+      </div>
+      <form id="parallel" class="parallel-form">
+        <div id="parallel-tracks" class="parallel-tracks"><p class="hint">登记采集道后在此选择。</p></div>
+        <div class="parallel-range">
+          <label>起点（微秒，含）<input name="start_us" type="number" min="0" value="0" required></label>
+          <label>终点（微秒，不含）<input name="end_us" type="number" min="1" value="10000" required></label>
+          <button>并排查看</button>
+        </div>
+      </form>
+      <div class="trace parallel-trace">
+        <div id="parallel-label" class="view-label">尚未复核</div>
+        <canvas id="parallel-canvas" aria-label="多道并排采样曲线，共用微秒时间轴"></canvas>
+        <p id="parallel-note" class="number">灰底为起录前空白，橙带为缺块断线，零值样点以圆点标出</p>
+      </div>
+      <div id="parallel-facts" class="facts"></div>
+    </section>
     <aside aria-label="采集与维护">
       <details class="panel" open>
         <summary>封存交接</summary>

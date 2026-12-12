@@ -59,6 +59,18 @@ summary { cursor: pointer; font-weight: 700; }
 .storage dt { color: var(--dim); }
 .storage dd { margin: 0; text-align: right; }
 .number, input[type=number], .block, .storage dd { font-variant-numeric: tabular-nums; }
+.parallel { margin-top: 20px; }
+.parallel h2 { margin: 0; font-size: clamp(20px, 3vw, 28px); }
+.parallel-form { display: grid; gap: 10px; margin: 16px 0 14px; }
+.parallel-tracks { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.trace-pick { display: flex; align-items: center; gap: 6px; color: var(--ink); font-size: 14px; }
+.trace-pick input { width: auto; }
+.parallel-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 10px; align-items: end; }
+.parallel-trace #parallel-canvas { width: 100%; height: 300px; display: block; }
+.hint { color: var(--dim); margin: 0; }
+@media (max-width: 530px) {
+  .parallel-range { grid-template-columns: 1fr; }
+}
 #feedback { margin-inline: 3px; color: var(--signal); }
 #feedback[data-error=true] { color: var(--gap); }
 @media (max-width: 940px) { main { grid-template-columns: 1fr; } }

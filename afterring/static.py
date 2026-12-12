@@ -8,6 +8,7 @@ ASSETS = {
     "/afterring/boot.js": ("assets/boot.js", "text/javascript"),
     "/afterring/api.js": ("assets/api.js", "text/javascript"),
     "/afterring/window.js": ("assets/window.js", "text/javascript"),
+    "/afterring/parallel.js": ("assets/parallel.js", "text/javascript"),
     "/afterring/console.js": ("assets/console.js", "text/javascript"),
 }
 

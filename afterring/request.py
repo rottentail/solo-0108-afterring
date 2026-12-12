@@ -14,7 +14,7 @@ def target(raw):
         params = dict(pairs)
         if len(params) != len(pairs):
             raise ValueError("参数重复")
-        for name in ("start", "end", "expected_seq"):
+        for name in ("start", "end", "expected_seq", "start_us", "end_us"):
             if name in params:
                 params[name] = int(params[name])
         return parsed.path, params

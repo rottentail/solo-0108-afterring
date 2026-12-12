@@ -1,6 +1,7 @@
 import {api, download} from "./api.js";
 import {job, status} from "./console.js";
-import {render} from "./window.js";
+import {render as renderWindow} from "./window.js";
+import {render as renderParallel, syncTracks} from "./parallel.js";
 
 const el = selector => document.querySelector(selector);
 const picker = el("#window select");
@@ -29,6 +30,8 @@ async function tracks() {
   const data = await api("tracks", ticket ? {ticket} : {});
   picker.replaceChildren(...data.tracks.map(item => new Option(item.track, item.track)));
   if (data.tracks.some(item => item.track === prior)) picker.value = prior;
+  const selected = [...document.querySelectorAll("#parallel-tracks input:checked")].map(input => input.value);
+  syncTracks(data.tracks, selected);
 }
 
 async function refresh() {
@@ -37,7 +40,7 @@ async function refresh() {
     if (ticket) query.ticket = ticket;
     const data = await api("window", query);
     displayed = {...query, expected_seq: data.seq};
-    render(data, Boolean(ticket));
+    renderWindow(data, Boolean(ticket));
   }
   await status();
 }
@@ -106,6 +109,21 @@ handle("#sample", async () => {
   if ([...picker.options].some(option => option.value === name)) picker.value = name;
   await refresh(); report("可查看演示采集道 coil-a");
 });
+
+handle("#parallel", async form => {
+  const chosen = [...form.querySelectorAll("input[name=track]:checked")].map(input => input.value);
+  if (!chosen.length) throw new Error("请至少选择一个采集道");
+  const range = Object.fromEntries(new FormData(form));
+  const query = {
+    tracks: chosen.join(","),
+    start_us: Number(range.start_us),
+    end_us: Number(range.end_us),
+  };
+  if (ticket) query.ticket = ticket;
+  const data = await api("review", query);
+  renderParallel(data, Boolean(ticket));
+  report(`并排复核完成 · 修订 ${data.seq} · 共同段 ${data.common.length} 个`);
+}, "submit");
 
 try { await tracks(); await refresh(); }
 catch (error) { report(error.message, true); }

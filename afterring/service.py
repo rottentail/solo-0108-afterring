@@ -1,4 +1,4 @@
-from . import evidence, ingestion, receipts, seals, status, tracks, verify, windows
+from . import evidence, ingestion, receipts, review, seals, status, tracks, verify, windows
 from .errors import RequestError
 from .jobs import Jobs
 from .volume import Volume
@@ -30,13 +30,17 @@ class Service:
             return status.physical(self.volume, self.jobs)
         if action == "jobs":
             return self.jobs.find(params.get("job"))
-        if action not in {"tracks", "receipts", "window", "coverage", "evidence"}:
+        if action not in {"tracks", "receipts", "window", "coverage", "evidence", "review"}:
             return None
         view = self.volume.view(params.get("ticket"))
         if action == "tracks":
             return {"seq": view.seq, "tracks": tracks.list_tracks(view)}
         if action == "receipts":
             return receipts.get(view, params.get("batch"))
+        if action == "review":
+            if "expected_seq" in params and view.seq != params["expected_seq"]:
+                raise RequestError(409, "view_changed", "视图已变化，请刷新或固定观察票后复核")
+            return review.read(view, params.get("tracks"), params.get("start_us"), params.get("end_us"))
         args = (view, params.get("track"), params.get("start"), params.get("end"))
         if action == "evidence":
             if "expected_seq" in params and view.seq != params["expected_seq"]:
