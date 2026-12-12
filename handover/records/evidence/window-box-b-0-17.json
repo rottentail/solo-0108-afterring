@@ -1,0 +1,167 @@
+{
+  "format": "afterring-evidence/1",
+  "sha256": "db09a2d18f202e4a3c31d41981aa85127663b592e72bf201aba1a312140c2ea4",
+  "window": {
+    "blocks": [
+      {
+        "index": 0,
+        "samples": [
+          10,
+          11,
+          12,
+          13
+        ],
+        "seq": 2
+      },
+      {
+        "index": 1,
+        "samples": [
+          20,
+          21,
+          22,
+          23
+        ],
+        "seq": 2
+      },
+      {
+        "index": 2,
+        "samples": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seq": 2
+      },
+      {
+        "index": 3,
+        "samples": [
+          40,
+          41,
+          42,
+          43
+        ],
+        "seq": 2
+      },
+      {
+        "index": 4,
+        "samples": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seq": 2
+      },
+      {
+        "index": 5,
+        "samples": [
+          60,
+          61,
+          62,
+          63
+        ],
+        "seq": 2
+      },
+      {
+        "index": 6,
+        "samples": [
+          70,
+          71,
+          72,
+          73
+        ],
+        "seq": 2
+      },
+      {
+        "index": 7,
+        "samples": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seq": 2
+      },
+      {
+        "index": 8,
+        "samples": [
+          90,
+          91,
+          92,
+          93
+        ],
+        "seq": 2
+      },
+      {
+        "index": 9,
+        "samples": [
+          100,
+          101,
+          102,
+          103
+        ],
+        "seq": 2
+      },
+      {
+        "index": 10,
+        "samples": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seq": 2
+      },
+      {
+        "index": 11,
+        "samples": [
+          120,
+          121,
+          122,
+          123
+        ],
+        "seq": 2
+      },
+      {
+        "index": 12,
+        "samples": [
+          130,
+          131,
+          132,
+          133
+        ],
+        "seq": 2
+      },
+      {
+        "index": 13,
+        "samples": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seq": 4
+      }
+    ],
+    "continuous_to": 14,
+    "end": 17,
+    "geometry": {
+      "origin_us": 1000,
+      "period_us": 250,
+      "track": "coil-a",
+      "width": 4
+    },
+    "missing": [
+      [
+        14,
+        17
+      ]
+    ],
+    "present": 14,
+    "sealed_to": 5,
+    "seq": 4,
+    "start": 0,
+    "volume": "5a09177493f94077a70b2d2830465601"
+  }
+}

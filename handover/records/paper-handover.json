@@ -1,0 +1,17 @@
+{
+  "record": "paper-shift-handover",
+  "shift": "2026-12-12 night handover",
+  "target_track": "coil-a",
+  "geometry": {
+    "origin_us": 0,
+    "period_us": 250,
+    "width": 4
+  },
+  "last_confirmed_us": 14000,
+  "batch": "shift-0906-anchor",
+  "batch_seq": 2,
+  "batch_digest": "e87e0d943bd767b7a1d95810a1364f676693996f2a7eec3255b2df074c742ea8",
+  "declared_continuation_block": 5,
+  "declared_sealed_to": 5,
+  "note": "接班员按此纸面记录从第 5 块接续；原点取自纸面，未与卷登记几何核对。"
+}

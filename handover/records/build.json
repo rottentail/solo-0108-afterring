@@ -1,0 +1,339 @@
+{
+  "box-a": {
+    "box": "box-a",
+    "track": "coil-a",
+    "anchor_batch": "shift-0906-anchor",
+    "anchor_payload": [
+      {
+        "track": "coil-a",
+        "index": 0,
+        "expected": 0,
+        "samples": [
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 1,
+        "expected": 0,
+        "samples": [
+          20,
+          21,
+          22,
+          23
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 2,
+        "expected": 0,
+        "samples": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 3,
+        "expected": 0,
+        "samples": [
+          40,
+          41,
+          42,
+          43
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 4,
+        "expected": 0,
+        "samples": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 5,
+        "expected": 0,
+        "samples": [
+          60,
+          61,
+          62,
+          63
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 6,
+        "expected": 0,
+        "samples": [
+          70,
+          71,
+          72,
+          73
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 7,
+        "expected": 0,
+        "samples": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 8,
+        "expected": 0,
+        "samples": [
+          90,
+          91,
+          92,
+          93
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 9,
+        "expected": 0,
+        "samples": [
+          100,
+          101,
+          102,
+          103
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 10,
+        "expected": 0,
+        "samples": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 11,
+        "expected": 0,
+        "samples": [
+          120,
+          121,
+          122,
+          123
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 12,
+        "expected": 0,
+        "samples": [
+          130,
+          131,
+          132,
+          133
+        ]
+      }
+    ],
+    "anchor_seq": 2,
+    "anchor_digest": "e87e0d943bd767b7a1d95810a1364f676693996f2a7eec3255b2df074c742ea8",
+    "late_batch": "shift-0906-late",
+    "late_payload": [
+      {
+        "track": "coil-a",
+        "index": 6,
+        "expected": 2,
+        "samples": null
+      }
+    ],
+    "late_seq": 4,
+    "late_digest": "1860597e0361d19e009dc3908214a521cc804fded8613f080ba08e1ee0f54943",
+    "first_flush_job": "3e87df8c340f4533b3e41e362d6a5441",
+    "first_flush_covered": 3,
+    "sealed_to_before_crash": 5
+  },
+  "box-b": {
+    "box": "box-b",
+    "track": "coil-a",
+    "anchor_batch": "shift-0906-anchor",
+    "anchor_payload": [
+      {
+        "track": "coil-a",
+        "index": 0,
+        "expected": 0,
+        "samples": [
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 1,
+        "expected": 0,
+        "samples": [
+          20,
+          21,
+          22,
+          23
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 2,
+        "expected": 0,
+        "samples": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 3,
+        "expected": 0,
+        "samples": [
+          40,
+          41,
+          42,
+          43
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 4,
+        "expected": 0,
+        "samples": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 5,
+        "expected": 0,
+        "samples": [
+          60,
+          61,
+          62,
+          63
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 6,
+        "expected": 0,
+        "samples": [
+          70,
+          71,
+          72,
+          73
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 7,
+        "expected": 0,
+        "samples": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 8,
+        "expected": 0,
+        "samples": [
+          90,
+          91,
+          92,
+          93
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 9,
+        "expected": 0,
+        "samples": [
+          100,
+          101,
+          102,
+          103
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 10,
+        "expected": 0,
+        "samples": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 11,
+        "expected": 0,
+        "samples": [
+          120,
+          121,
+          122,
+          123
+        ]
+      },
+      {
+        "track": "coil-a",
+        "index": 12,
+        "expected": 0,
+        "samples": [
+          130,
+          131,
+          132,
+          133
+        ]
+      }
+    ],
+    "anchor_seq": 2,
+    "anchor_digest": "e87e0d943bd767b7a1d95810a1364f676693996f2a7eec3255b2df074c742ea8",
+    "late_batch": "shift-0906-late",
+    "late_payload": [
+      {
+        "track": "coil-a",
+        "index": 13,
+        "expected": 0,
+        "samples": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "late_seq": 4,
+    "late_digest": "bd88a46eec701e3bd9d69b7497b21ba7765c6c98297ad771774cb10a74da4ec4",
+    "first_flush_job": "2208aac8a19a42a3a9f1b73f3e01be53",
+    "first_flush_covered": 3,
+    "sealed_to_before_crash": 5
+  }
+}

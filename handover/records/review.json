@@ -1,0 +1,877 @@
+{
+  "reviewer": "second operator (record + retained copies only)",
+  "method": "只使用 handover/records 与 handover/volumes：再次复制保留副本，连续两次 HTTP 重开，用本文件自带算术逐格重算；不导入调查脚本的推导函数。",
+  "cells": [
+    {
+      "box": "box-a",
+      "item": "保留副本哈希与记录一致",
+      "expected": true,
+      "observed": true,
+      "ok": true,
+      "sources": [
+        "volume copy"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "已发布覆盖水位",
+      "expected": 3,
+      "observed": 3,
+      "ok": true,
+      "sources": [
+        "volume copy"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "重算 time_fence_boundary",
+      "expected": 13,
+      "observed": 13,
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "重算 continuous_prefix_boundary",
+      "expected": 6,
+      "observed": 6,
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "重算 handover_cap",
+      "expected": 6,
+      "observed": 6,
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "重算 handover_through_block",
+      "expected": 5,
+      "observed": 5,
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "重算 resume_at_block",
+      "expected": 6,
+      "observed": 6,
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "重算 recollect_ranges",
+      "expected": [
+        [
+          6,
+          7
+        ]
+      ],
+      "observed": [
+        [
+          6,
+          7
+        ]
+      ],
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "重算 withdrawn_after_receipt",
+      "expected": [
+        6
+      ],
+      "observed": [
+        6
+      ],
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "重算已发布覆盖水位",
+      "expected": 3,
+      "observed": 3,
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "重算头修订",
+      "expected": 4,
+      "observed": 4,
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "重算二开覆盖水位",
+      "expected": 3,
+      "observed": 3,
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "重算二开头修订",
+      "expected": 4,
+      "observed": 4,
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "重算两次打开各自上限",
+      "expected": [
+        6,
+        6
+      ],
+      "observed": [
+        6,
+        6
+      ],
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "重算首次打开清理",
+      "expected": [
+        "bed-30f778272d9e4018856444036b4cff58.ars"
+      ],
+      "observed": [
+        "bed-30f778272d9e4018856444036b4cff58.ars"
+      ],
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "重算第二次打开清理",
+      "expected": [],
+      "observed": [],
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "重算零值块",
+      "expected": [
+        2,
+        4,
+        7,
+        10
+      ],
+      "observed": [
+        2,
+        4,
+        7,
+        10
+      ],
+      "ok": true,
+      "sources": [
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "重算回执修订下零值块",
+      "expected": [
+        2,
+        4,
+        7,
+        10
+      ],
+      "observed": [
+        2,
+        4,
+        7,
+        10
+      ],
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "重算回执后新增块",
+      "expected": [],
+      "observed": [],
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "重算回执 digest_matches_recorded_payload",
+      "expected": true,
+      "observed": true,
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "重算回执 block_count_matches_recorded_payload",
+      "expected": true,
+      "observed": true,
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "重算回执 count_reconciles_from_copy",
+      "expected": true,
+      "observed": true,
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "首次打开清理且仅首次",
+      "expected": true,
+      "observed": true,
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "接班上限两次重开一致",
+      "expected": true,
+      "observed": true,
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "窗口两次重开一致",
+      "expected": true,
+      "observed": true,
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "首开与二开覆盖水位一致",
+      "expected": true,
+      "observed": true,
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "留存证据文件哈希",
+      "expected": "5d4aecfb18451f29b7014603ac773009c9b2aeb3d01099accb56232398d70d70",
+      "observed": "5d4aecfb18451f29b7014603ac773009c9b2aeb3d01099accb56232398d70d70",
+      "ok": true,
+      "sources": [
+        "evidence file"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "同卷证据可独立复算",
+      "expected": true,
+      "observed": true,
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples",
+        "evidence file"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "本副本导出证据可独立复算",
+      "expected": true,
+      "observed": true,
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "纸面记录对照",
+      "expected": {
+        "batch 相同": true,
+        "digest 相同": true,
+        "原点不同": true,
+        "时间边界不同": true
+      },
+      "observed": {
+        "batch 相同": true,
+        "digest 相同": true,
+        "原点不同": true,
+        "时间边界不同": true
+      },
+      "ok": true,
+      "sources": [
+        "paper record",
+        "registered geometry"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "纸面记录判定",
+      "expected": "return",
+      "observed": "return",
+      "ok": true,
+      "sources": [
+        "paper record"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-a",
+      "item": "保留副本复核后未改动",
+      "expected": {
+        "bed-30f778272d9e4018856444036b4cff58.ars": "be74b7682ba209c93b514f337c7ac6a93321a70dfdaa30f05e1eb2bf1ae485ca",
+        "bed-c673f9980c5641f383a21451f90211ef.ars": "77d08474db54ea8a5fa42a077956a451aae3d0ade25e0f59d325f7d614bf6006",
+        "tail-66eb56c328b54fe5a83d3a395b100fac.arw": "3500b5b8f25f51c2befc2152a504e37a75c27fd581d58639a491b93e58841c6d",
+        "tail-a691e63f0af249d9821a0637a60d5717.arw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "volume.arc": "8a7850e1b2b5ea635671080dbd88dae9c8aa7be4ee355e9f2cfd5ea4b7d7d4ec"
+      },
+      "observed": {
+        "bed-30f778272d9e4018856444036b4cff58.ars": "be74b7682ba209c93b514f337c7ac6a93321a70dfdaa30f05e1eb2bf1ae485ca",
+        "bed-c673f9980c5641f383a21451f90211ef.ars": "77d08474db54ea8a5fa42a077956a451aae3d0ade25e0f59d325f7d614bf6006",
+        "tail-66eb56c328b54fe5a83d3a395b100fac.arw": "3500b5b8f25f51c2befc2152a504e37a75c27fd581d58639a491b93e58841c6d",
+        "tail-a691e63f0af249d9821a0637a60d5717.arw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "volume.arc": "8a7850e1b2b5ea635671080dbd88dae9c8aa7be4ee355e9f2cfd5ea4b7d7d4ec"
+      },
+      "ok": true,
+      "sources": [
+        "volume copy"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "保留副本哈希与记录一致",
+      "expected": true,
+      "observed": true,
+      "ok": true,
+      "sources": [
+        "volume copy"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "已发布覆盖水位",
+      "expected": 3,
+      "observed": 3,
+      "ok": true,
+      "sources": [
+        "volume copy"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "重算 time_fence_boundary",
+      "expected": 13,
+      "observed": 13,
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "重算 continuous_prefix_boundary",
+      "expected": 14,
+      "observed": 14,
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "重算 handover_cap",
+      "expected": 13,
+      "observed": 13,
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "重算 handover_through_block",
+      "expected": 12,
+      "observed": 12,
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "重算 resume_at_block",
+      "expected": 14,
+      "observed": 14,
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "重算 recollect_ranges",
+      "expected": [],
+      "observed": [],
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "重算 withdrawn_after_receipt",
+      "expected": [],
+      "observed": [],
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "重算已发布覆盖水位",
+      "expected": 3,
+      "observed": 3,
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "重算头修订",
+      "expected": 4,
+      "observed": 4,
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "重算二开覆盖水位",
+      "expected": 3,
+      "observed": 3,
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "重算二开头修订",
+      "expected": 4,
+      "observed": 4,
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "重算两次打开各自上限",
+      "expected": [
+        13,
+        13
+      ],
+      "observed": [
+        13,
+        13
+      ],
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "重算首次打开清理",
+      "expected": [
+        "bed-624a39d91e6c4c418ce0e4ac46f0418b.ars"
+      ],
+      "observed": [
+        "bed-624a39d91e6c4c418ce0e4ac46f0418b.ars"
+      ],
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "重算第二次打开清理",
+      "expected": [],
+      "observed": [],
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "重算零值块",
+      "expected": [
+        2,
+        4,
+        7,
+        10,
+        13
+      ],
+      "observed": [
+        2,
+        4,
+        7,
+        10,
+        13
+      ],
+      "ok": true,
+      "sources": [
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "重算回执修订下零值块",
+      "expected": [
+        2,
+        4,
+        7,
+        10
+      ],
+      "observed": [
+        2,
+        4,
+        7,
+        10
+      ],
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "重算回执后新增块",
+      "expected": [
+        13
+      ],
+      "observed": [
+        13
+      ],
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "重算回执 digest_matches_recorded_payload",
+      "expected": true,
+      "observed": true,
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "重算回执 block_count_matches_recorded_payload",
+      "expected": true,
+      "observed": true,
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "重算回执 count_reconciles_from_copy",
+      "expected": true,
+      "observed": true,
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "首次打开清理且仅首次",
+      "expected": true,
+      "observed": true,
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "接班上限两次重开一致",
+      "expected": true,
+      "observed": true,
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "窗口两次重开一致",
+      "expected": true,
+      "observed": true,
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "首开与二开覆盖水位一致",
+      "expected": true,
+      "observed": true,
+      "ok": true,
+      "sources": [
+        "two opens"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "留存证据文件哈希",
+      "expected": "08527c9eff98dad191484962012165a4dd6e93d58606395bd779fcce5ef5852e",
+      "observed": "08527c9eff98dad191484962012165a4dd6e93d58606395bd779fcce5ef5852e",
+      "ok": true,
+      "sources": [
+        "evidence file"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "同卷证据可独立复算",
+      "expected": true,
+      "observed": true,
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples",
+        "evidence file"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "本副本导出证据可独立复算",
+      "expected": true,
+      "observed": true,
+      "ok": true,
+      "sources": [
+        "receipt",
+        "effective samples"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "纸面记录对照",
+      "expected": {
+        "batch 相同": true,
+        "digest 相同": true,
+        "原点不同": true,
+        "时间边界不同": true
+      },
+      "observed": {
+        "batch 相同": true,
+        "digest 相同": true,
+        "原点不同": true,
+        "时间边界不同": true
+      },
+      "ok": true,
+      "sources": [
+        "paper record",
+        "registered geometry"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "纸面记录判定",
+      "expected": "return",
+      "observed": "return",
+      "ok": true,
+      "sources": [
+        "paper record"
+      ],
+      "note": ""
+    },
+    {
+      "box": "box-b",
+      "item": "保留副本复核后未改动",
+      "expected": {
+        "bed-1619662249964455bff82b9aa05c64bf.ars": "77d08474db54ea8a5fa42a077956a451aae3d0ade25e0f59d325f7d614bf6006",
+        "bed-624a39d91e6c4c418ce0e4ac46f0418b.ars": "38584ff49eb85c3a702c29abfb6e7d98d726993a44842669bbb18d4f5b4aceda",
+        "tail-675f3b785f294d429f31694f805e855e.arw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tail-6f40b677d7534564a97a8e84b083c8e9.arw": "b72f6280db33442526ac936acb22f915a31d8d2e4c94647e04c3a31bcb671575",
+        "volume.arc": "68b15a5959cb904375041a0634652f52405a9ead98c5456510f5e640ec0b0883"
+      },
+      "observed": {
+        "bed-1619662249964455bff82b9aa05c64bf.ars": "77d08474db54ea8a5fa42a077956a451aae3d0ade25e0f59d325f7d614bf6006",
+        "bed-624a39d91e6c4c418ce0e4ac46f0418b.ars": "38584ff49eb85c3a702c29abfb6e7d98d726993a44842669bbb18d4f5b4aceda",
+        "tail-675f3b785f294d429f31694f805e855e.arw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tail-6f40b677d7534564a97a8e84b083c8e9.arw": "b72f6280db33442526ac936acb22f915a31d8d2e4c94647e04c3a31bcb671575",
+        "volume.arc": "68b15a5959cb904375041a0634652f52405a9ead98c5456510f5e640ec0b0883"
+      },
+      "ok": true,
+      "sources": [
+        "volume copy"
+      ],
+      "note": ""
+    }
+  ],
+  "total": 64,
+  "passed": 64,
+  "failed": 0,
+  "resume": {
+    "box-a": 6,
+    "box-b": 14
+  },
+  "returned_paper": {
+    "box-a": "return",
+    "box-b": "return"
+  }
+}
