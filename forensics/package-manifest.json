@@ -1,0 +1,253 @@
+{
+  "audit_order": {
+    "geometry": {
+      "origin_us": 1000000,
+      "period_us": 250,
+      "width": 4
+    },
+    "handoff_seq": 5,
+    "handoff_seq_note": "交班观察票固定的修订；观察票为进程内句柄不跨进程，离线以卷标+seq指认修订",
+    "segments": {
+      "seg1": [
+        0,
+        4
+      ],
+      "seg2": [
+        4,
+        8
+      ],
+      "seg3": [
+        8,
+        12
+      ]
+    },
+    "track": "coil-a",
+    "volume": "ef9c286c41144085951c1ebc2b7a85ed",
+    "window": [
+      0,
+      12
+    ]
+  },
+  "files": [
+    {
+      "file": "evidence/field/E1-handoff-observation.json",
+      "file_sha256": "1baa6d24edd46a439c8d734f7cb621f9127dc5366b3d3d99cae7e2820c4658f0",
+      "geometry": {
+        "origin_us": 1000000,
+        "period_us": 250,
+        "track": "coil-a",
+        "width": 4
+      },
+      "missing": [
+        [
+          4,
+          8
+        ]
+      ],
+      "note": "固定观察票 seq=5 导出；第二段撤回在该修订明确缺块，第一段全零块已封存",
+      "present": 4,
+      "role": "交班观察修订原件（审计单指定修订）",
+      "sealed_to": 4,
+      "seq": 5,
+      "service_verify": {
+        "ok": true,
+        "verified": {
+          "missing": [
+            [
+              4,
+              8
+            ]
+          ],
+          "present": 4,
+          "seq": 5,
+          "sha256": "1324af23f654d8b8e0300b2188481d7d0da7afb61dbeed43d9e007cab8be4251",
+          "track": "coil-a",
+          "volume": "ef9c286c41144085951c1ebc2b7a85ed"
+        }
+      },
+      "sha256": "1324af23f654d8b8e0300b2188481d7d0da7afb61dbeed43d9e007cab8be4251",
+      "volume": "ef9c286c41144085951c1ebc2b7a85ed",
+      "window": [
+        0,
+        8
+      ]
+    },
+    {
+      "file": "evidence/field/E2-stale-current-export.json",
+      "file_sha256": "0ac40b7ee6b821c834fd8e970faa8c4f0f157534c37de2ee2dcb3e94139509f2",
+      "geometry": {
+        "origin_us": 1000000,
+        "period_us": 250,
+        "track": "coil-a",
+        "width": 4
+      },
+      "missing": [],
+      "note": "旧观察票 seq=4 停留撤回前修订，显示第二段有采样；原件自洽但与指定修订冲突，只能作为撤回前历史，不可引用第二段",
+      "present": 8,
+      "role": "现场错位导出（撤回后仍从现行卷用旧票导出）",
+      "sealed_to": 4,
+      "seq": 4,
+      "service_verify": {
+        "ok": true,
+        "verified": {
+          "missing": [],
+          "present": 8,
+          "seq": 4,
+          "sha256": "50ea4261899d4a34852d50b93bfdc974b26eeea85f49b223cd184f8cb50b8381",
+          "track": "coil-a",
+          "volume": "ef9c286c41144085951c1ebc2b7a85ed"
+        }
+      },
+      "sha256": "50ea4261899d4a34852d50b93bfdc974b26eeea85f49b223cd184f8cb50b8381",
+      "volume": "ef9c286c41144085951c1ebc2b7a85ed",
+      "window": [
+        0,
+        8
+      ]
+    },
+    {
+      "file": "evidence/field/E3-sibling-volume.json",
+      "file_sha256": "30efd6e61f406da2bffa91f445cedc57d0eaac3057cf167b15c715eadd27bc80",
+      "geometry": {
+        "origin_us": 2500000,
+        "period_us": 200,
+        "track": "coil-a",
+        "width": 8
+      },
+      "missing": [
+        [
+          0,
+          8
+        ]
+      ],
+      "note": "道名同为 coil-a，但卷标与采样原点 2500000us 均不同于审计单 1000000us；不是同一观察的可信出处，第三段在指定修订仍属缺证",
+      "present": 4,
+      "role": "同名异源卷证据（第三段完好）",
+      "sealed_to": 0,
+      "seq": 2,
+      "service_verify": {
+        "ok": true,
+        "verified": {
+          "missing": [
+            [
+              0,
+              8
+            ]
+          ],
+          "present": 4,
+          "seq": 2,
+          "sha256": "fa366a988b972e50acb785206610acc79ca01918d98226c425ddfa6a14d3adeb",
+          "track": "coil-a",
+          "volume": "eb0f5b5f6aa64923add824e9e5b7b22e"
+        }
+      },
+      "sha256": "fa366a988b972e50acb785206610acc79ca01918d98226c425ddfa6a14d3adeb",
+      "volume": "eb0f5b5f6aa64923add824e9e5b7b22e",
+      "window": [
+        0,
+        12
+      ]
+    },
+    {
+      "file": "evidence/follow-up/E4-seg3-backfill.json",
+      "file_sha256": "b9213fbce2b6f3bd58c34637c5c4a78955ca2231f04443b0ff2bd36e34bab5d2",
+      "geometry": {
+        "origin_us": 1000000,
+        "period_us": 250,
+        "track": "coil-a",
+        "width": 4
+      },
+      "missing": [
+        [
+          4,
+          8
+        ]
+      ],
+      "note": "补交后固定观察票 seq=6 导出；复算据此把可引用范围扩展到第三段，第二段仍缺",
+      "present": 8,
+      "role": "第三段漏导补证（后补原件，固定修订保存）",
+      "sealed_to": 4,
+      "seq": 6,
+      "service_verify": {
+        "ok": true,
+        "verified": {
+          "missing": [
+            [
+              4,
+              8
+            ]
+          ],
+          "present": 8,
+          "seq": 6,
+          "sha256": "450228dd20672daf6446684725e3c8100f631220a12e899e490ed66ae183ec2e",
+          "track": "coil-a",
+          "volume": "ef9c286c41144085951c1ebc2b7a85ed"
+        }
+      },
+      "sha256": "450228dd20672daf6446684725e3c8100f631220a12e899e490ed66ae183ec2e",
+      "volume": "ef9c286c41144085951c1ebc2b7a85ed",
+      "window": [
+        0,
+        12
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "event": "登记采集道",
+      "geometry": {
+        "origin_us": 1000000,
+        "period_us": 250,
+        "seq": 1,
+        "track": "coil-a",
+        "width": 4
+      },
+      "seq": 1
+    },
+    {
+      "event": "第一段实采全零块 [0,4)",
+      "seq": 2
+    },
+    {
+      "event": "第二段实采 [4,8)（随后撤回）",
+      "seq": 3
+    },
+    {
+      "event": "封存连续前缀 [0,4)",
+      "sealed_to": 4,
+      "seq": 4
+    },
+    {
+      "event": "撤回第二段 [4,8)，删除标记对现行读取呈现为缺块",
+      "seq": 5
+    },
+    {
+      "event": "漏导补交第三段 [8,12)",
+      "seq": 6
+    }
+  ],
+  "volumes": {
+    "current": {
+      "geometry": {
+        "origin_us": 1000000,
+        "period_us": 250,
+        "seq": 1,
+        "track": "coil-a",
+        "width": 4
+      },
+      "path": "volumes/current",
+      "volume": "ef9c286c41144085951c1ebc2b7a85ed"
+    },
+    "sibling": {
+      "geometry": {
+        "origin_us": 2500000,
+        "period_us": 200,
+        "seq": 1,
+        "track": "coil-a",
+        "width": 8
+      },
+      "path": "volumes/sibling",
+      "volume": "eb0f5b5f6aa64923add824e9e5b7b22e"
+    }
+  }
+}

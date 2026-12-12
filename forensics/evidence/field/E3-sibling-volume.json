@@ -1,0 +1,83 @@
+{
+  "format": "afterring-evidence/1",
+  "sha256": "fa366a988b972e50acb785206610acc79ca01918d98226c425ddfa6a14d3adeb",
+  "window": {
+    "blocks": [
+      {
+        "index": 8,
+        "samples": [
+          908,
+          909,
+          910,
+          911,
+          912,
+          913,
+          914,
+          915
+        ],
+        "seq": 2
+      },
+      {
+        "index": 9,
+        "samples": [
+          909,
+          910,
+          911,
+          912,
+          913,
+          914,
+          915,
+          916
+        ],
+        "seq": 2
+      },
+      {
+        "index": 10,
+        "samples": [
+          910,
+          911,
+          912,
+          913,
+          914,
+          915,
+          916,
+          917
+        ],
+        "seq": 2
+      },
+      {
+        "index": 11,
+        "samples": [
+          911,
+          912,
+          913,
+          914,
+          915,
+          916,
+          917,
+          918
+        ],
+        "seq": 2
+      }
+    ],
+    "continuous_to": 0,
+    "end": 12,
+    "geometry": {
+      "origin_us": 2500000,
+      "period_us": 200,
+      "track": "coil-a",
+      "width": 8
+    },
+    "missing": [
+      [
+        0,
+        8
+      ]
+    ],
+    "present": 4,
+    "sealed_to": 0,
+    "seq": 2,
+    "start": 0,
+    "volume": "eb0f5b5f6aa64923add824e9e5b7b22e"
+  }
+}

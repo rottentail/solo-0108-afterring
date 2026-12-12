@@ -1,0 +1,2 @@
+ARS1 dc48205f7d8ac9ffb32e8ddc87d98434ddce4c439e6943e651a95d41c0cab3cb
+{"covered":2,"rows":[["block/coil-a/0000000008",2,[908,909,910,911,912,913,914,915]],["block/coil-a/0000000009",2,[909,910,911,912,913,914,915,916]],["block/coil-a/0000000010",2,[910,911,912,913,914,915,916,917]],["block/coil-a/0000000011",2,[911,912,913,914,915,916,917,918]],["receipt/sibling-seg3",2,{"batch":"sibling-seg3","blocks":4,"digest":"4c086eac02417e0390b0866fbc34a30a696e973a2b335ecbc25b1442c1b0314d","seq":2}],["track/coil-a",1,{"origin_us":2500000,"period_us":200,"track":"coil-a","width":8}]]}

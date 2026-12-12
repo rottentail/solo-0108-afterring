@@ -1,0 +1,102 @@
+{
+  "format": "afterring-evidence/1",
+  "sha256": "50ea4261899d4a34852d50b93bfdc974b26eeea85f49b223cd184f8cb50b8381",
+  "window": {
+    "blocks": [
+      {
+        "index": 0,
+        "samples": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seq": 2
+      },
+      {
+        "index": 1,
+        "samples": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seq": 2
+      },
+      {
+        "index": 2,
+        "samples": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seq": 2
+      },
+      {
+        "index": 3,
+        "samples": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seq": 2
+      },
+      {
+        "index": 4,
+        "samples": [
+          240,
+          241,
+          242,
+          243
+        ],
+        "seq": 3
+      },
+      {
+        "index": 5,
+        "samples": [
+          250,
+          251,
+          252,
+          253
+        ],
+        "seq": 3
+      },
+      {
+        "index": 6,
+        "samples": [
+          260,
+          261,
+          262,
+          263
+        ],
+        "seq": 3
+      },
+      {
+        "index": 7,
+        "samples": [
+          270,
+          271,
+          272,
+          273
+        ],
+        "seq": 3
+      }
+    ],
+    "continuous_to": 8,
+    "end": 8,
+    "geometry": {
+      "origin_us": 1000000,
+      "period_us": 250,
+      "track": "coil-a",
+      "width": 4
+    },
+    "missing": [],
+    "present": 8,
+    "sealed_to": 4,
+    "seq": 4,
+    "start": 0,
+    "volume": "ef9c286c41144085951c1ebc2b7a85ed"
+  }
+}
