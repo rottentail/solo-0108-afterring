@@ -20,7 +20,9 @@ python3 -m afterring.server --volume .afterring --port 8798
 | --- | --- |
 | POST `tracks` | `track`、`origin_us`、`period_us`、`width`。返回已登记几何和提交修订。 |
 | GET `tracks` | 可选 `ticket`，列出视图中可见的采集道。 |
-| POST `batches` | `batch` 与 `blocks`。块填 `track`、`index`、`expected`、`samples`，一批可跨道。 |
+| POST `reviews` | `review`（可选，缺省分配）与 `blocks`，每块填 `track`、`index`、`expected`（复核时所见修订）。只登记已存在且修订相符的块，返回复核修订和逐块摘要。 |
+| GET `reviews` | 可选 `review`，返回单份复核或当前视图内的复核列表。 |
+| POST `batches` | `batch` 与 `blocks`。块填 `track`、`index`、`expected`、`samples`，一批可跨道。可带 `review` 沿用同班复核，见下。 |
 | GET `receipts` | `batch`、可选 `ticket`。查询已完整提交的批次。 |
 | GET `window`、`coverage` | `track`、`start`、`end`、可选 `ticket`，最多 512 块。前者包含样点，后者只返回覆盖信息。 |
 | POST `observations` | 空对象领取观察票，有 `release` 字段时释放对应票。最多同时持有 12 张，重启后需重领。 |
@@ -32,11 +34,22 @@ python3 -m afterring.server --volume .afterring --port 8798
 
 HTTP 409 表示所见事实和当前状态冲突，正文给出原因。持久写入得到结果后再回复 HTTP。客户端超时或掉线可按原批号查询回执或提交完全相同的批次。封存前缀持续存在，进程内观察票只能在该次启动期间使用。
 
+### 沿用复核
+
+补交批可带 `review` 沿用本班复核。某块同时满足以下条件才按复核沿用而不重写：该块在复核记录内、本次样点逐字节相同、`expected` 等于复核修订、且该块自复核后没有被改写或撤回。其余块仍按普通补交规则校验并写入。撤回后即使补成相同样点也会产生新修订，旧复核因此失效；此时整批返回 409 `review_stale`，同批其他本可直接补写的块也不落地。成功回执同时给出 `carried`（沿用的块及复核修订）和 `written`（本次新写的块及新修订），可按批号在后续班次核对。沿用时回执的 `digest` 包含复核号，同批号换复核或换块内容都按 `batch_reused` 拒绝。
+
+```sh
+python3 examples/review_carry.py
+```
+
+示例覆盖：真实零值块复核与沿用、另一道两次写入后原复核仍可沿用、目标道撤回并按相同字节补写后旧复核与普通新块同批提交时两块状态不变（整批暂缓）、重新复核后重投成功并在重开卷后取回原回执、32 块混合批重投只新增一次修订，以及固定观察票看到的仍是领票时的块。
+
 ## 本机验证
 
 ```sh
 python3 -m compileall -q afterring examples
 python3 examples/walkthrough.py
+python3 examples/review_carry.py
 python3 examples/overlap.py --rows 4096
 ```
 

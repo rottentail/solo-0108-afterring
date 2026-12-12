@@ -77,12 +77,19 @@ handle("#register", async form => {
 handle("#batch", async form => {
   const data = Object.fromEntries(new FormData(form));
   data.blocks = JSON.parse(data.blocks);
+  if (!data.review) delete data.review;
   const result = await api("batches", {}, data);
-  await refresh(); report(`${result.replayed ? "原回执" : "已提交"} · ${result.batch} · 修订 ${result.seq}`);
+  const split = result.review
+    ? ` · 沿用 ${result.carried.length} 块 · 新写 ${result.written.length} 块 · 复核 ${result.review}`
+    : "";
+  await refresh(); report(`${result.replayed ? "原回执" : "已提交"} · ${result.batch} · 修订 ${result.seq}${split}`);
 }, "submit");
 handle("#receipt", async () => {
   const result = await api("receipts", {batch: el("#batch input").value});
-  report(`批号 ${result.batch} · 修订 ${result.seq} · ${result.blocks} 块`);
+  const split = result.review
+    ? ` · 沿用 [${result.carried.map(item => item.index).join(", ")}] · 新写 [${result.written.map(item => item.index).join(", ")}]`
+    : "";
+  report(`批号 ${result.batch} · 修订 ${result.seq} · ${result.blocks} 块${split}`);
 });
 handle("#seal", async form => {
   if (!picker.value) throw new Error("请先选择采集道");

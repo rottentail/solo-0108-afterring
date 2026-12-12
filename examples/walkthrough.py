@@ -78,8 +78,11 @@ def block(index, values=None, name="coil-a", expected=0):
     return {"track": name, "index": index, "expected": expected, "samples": values}
 
 
-def batch(link, label, items, status=200):
-    return link.call("batches", {"batch": label, "blocks": items}, status=status)
+def batch(link, label, items, status=200, review=None):
+    payload = {"batch": label, "blocks": items}
+    if review is not None:
+        payload["review"] = review
+    return link.call("batches", payload, status=status)
 
 
 def seal(link, end, name="coil-a", expected=0, status=200):
