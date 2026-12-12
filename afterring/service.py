@@ -1,4 +1,5 @@
-from . import evidence, ingestion, receipts, seals, status, tracks, verify, windows
+from . import (archives, evidence, ingestion, receipts, seals, status, tracks,
+               verify, windows)
 from .errors import RequestError
 from .jobs import Jobs
 from .volume import Volume
@@ -12,6 +13,7 @@ class Service:
     def command(self, action, body):
         handlers = {
             "tracks": tracks.register, "batches": ingestion.submit, "seals": seals.advance,
+            "archives": archives.retire,
         }
         if action in handlers:
             return handlers[action](self.volume, body)

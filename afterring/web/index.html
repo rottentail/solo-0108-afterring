@@ -47,6 +47,15 @@
         </form>
       </details>
       <details class="panel">
+        <summary>归档交接</summary>
+        <p>按道退出现存封存前缀。先读取完整覆盖目标区间的窗口，再提交证据；缺块、区间不符或重复声明不会被接受。</p>
+        <form id="archive" class="inline-form">
+          <label>归档起点<input name="start" type="number" value="0" min="0" required></label>
+          <label>归档终点（不含）<input name="end" type="number" value="2" min="1" required></label>
+          <button>归档选中道</button>
+        </form>
+      </details>
+      <details class="panel">
         <summary>接续采集</summary>
         <form id="register" class="register">
           <label>采集道<input name="track" placeholder="coil-a" required></label>

@@ -34,5 +34,13 @@ def seal_key(name):
     return f"seal/{name}"
 
 
+def archive_key(name):
+    return f"archive/{name}"
+
+
+def archive_receipt_key(name, digest):
+    return f"archive-receipt/{name}/{digest}"
+
+
 def block_key(name, index):
     return f"block/{name}/{index:010d}"

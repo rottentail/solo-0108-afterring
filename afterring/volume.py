@@ -35,6 +35,12 @@ class Volume:
     def row(self, key):
         return resolve(key, self.mem, self.runs)
 
+    def keys(self, prefix):
+        keys = {key for key in self.mem if key.startswith(prefix)}
+        for run in self.runs:
+            keys.update(key for key in run.rows if key.startswith(prefix))
+        return sorted(keys)
+
     def commit(self, prepare):
         with self.lock:
             self.healthy()

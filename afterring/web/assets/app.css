@@ -45,6 +45,7 @@ button:disabled { opacity: .52; cursor: wait; }
 .blocks { display: flex; flex-wrap: wrap; gap: 3px; }
 .block { width: 24px; min-height: 23px; text-align: center; background: #28524a; border-radius: 3px; font-size: 10px; align-content: center; }
 .block.missing { background: #614b37; color: #ffe3c3; }
+.block.archived { background: #2b3f52; color: #a9c8de; }
 .block.sealed { box-shadow: inset 0 -2px var(--signal); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
 .panel { padding: 14px; margin-bottom: 12px; }

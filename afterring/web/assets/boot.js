@@ -90,6 +90,18 @@ handle("#seal", async form => {
   const result = await api("seals", {}, {track: picker.value, expected: data.sealed_to, end: form.elements.end.valueAsNumber});
   await refresh(); report(`已封存 ${result.track} 至 ${result.sealed_to} · 修订 ${result.seq}`);
 }, "submit");
+handle("#archive", async form => {
+  if (!picker.value) throw new Error("请先选择采集道");
+  const query = {track: picker.value, start: form.elements.start.valueAsNumber,
+    end: form.elements.end.valueAsNumber};
+  if (ticket) query.ticket = ticket;
+  const window = await api("window", query);
+  const evidence = await api("evidence", {...query, expected_seq: window.seq});
+  const result = await api("archives", {}, {track: picker.value, evidence});
+  await refresh();
+  report(result.replayed ? `原归档声明 · ${result.track} 至 ${result.archived_to}`
+    : `已归档 ${result.track} 至 ${result.archived_to} · ${result.blocks} 块 · 修订 ${result.seq}`);
+}, "submit");
 for (const kind of ["flush", "compact"]) handle(`[data-job=${kind}]`, async () => { await job(kind); await status(); });
 handle("#sample", async () => {
   const name = "coil-a";

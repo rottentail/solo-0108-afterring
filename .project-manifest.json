@@ -99,6 +99,14 @@
         "afterring/recovery.py",
         "afterring/errors.py"
       ]
+    },
+    {
+      "id": "archive",
+      "name": "前缀归档",
+      "owns": "证据核对、按道退出现存封存前缀和归档回执",
+      "paths": [
+        "afterring/archives.py"
+      ]
     }
   ],
   "workflows": [
@@ -212,6 +220,28 @@
         "尝试改写并对照旧观察票"
       ],
       "verification": "python3 examples/walkthrough.py"
+    },
+    {
+      "id": "archive",
+      "name": "按道归档封存前缀",
+      "entry": "POST archives",
+      "success": "证据覆盖的已封存前缀退出，现行窗显示已归档，旧回执与固定票保持可核对",
+      "failure": "缺块、跨道或跨卷证据、偏离归档界线及重复声明均不推进",
+      "module_ids": [
+        "http",
+        "handoff",
+        "views",
+        "evidence",
+        "volume",
+        "files"
+      ],
+      "steps": [
+        "重新打开采集道",
+        "导出封存前缀窗口证据",
+        "按证据成段归档前缀",
+        "对照固定票、封存界线与旧回执"
+      ],
+      "verification": "python3 examples/archive.py"
     },
     {
       "id": "flush",

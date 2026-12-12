@@ -35,6 +35,10 @@
       "command": "python3 examples/walkthrough.py"
     },
     {
+      "workflow_id": "archive",
+      "command": "python3 examples/archive.py"
+    },
+    {
       "workflow_id": "flush",
       "command": "python3 examples/walkthrough.py"
     },

@@ -17,6 +17,10 @@ def verify(envelope):
         number(geometry["period_us"], "样点间隔", 1, 10**6)
         seq = number(data["seq"], "视图修订", 1, 2**63 - 1)
         sealed = number(data["sealed_to"], "封存界线", 0, MAX_BLOCK)
+        archived = number(data.get("archived_to", 0), "归档界线", 0, MAX_BLOCK)
+        retired = number(data.get("archived", 0), "归档块数", 0, end - start)
+        if archived > sealed:
+            raise ValueError("归档界线超出封存前缀")
         if not isinstance(data["volume"], str) or len(data["volume"]) != 32:
             raise ValueError("来源卷标无效")
         positions = set()
@@ -28,9 +32,15 @@ def verify(envelope):
             for value in item["samples"]:
                 number(value, "样点", -32768, 32767)
             positions.add(index)
+        archived_positions = [index for index in range(start, min(archived, end))
+                              if index not in positions]
+        if len(archived_positions) != retired:
+            raise ValueError("归档声明和块内容不符")
         missing = []
         for index in range(start, end):
             if index not in positions:
+                if index < archived:
+                    continue
                 if index < sealed:
                     raise ValueError("封存范围内缺块")
                 if missing and missing[-1][1] == index:
