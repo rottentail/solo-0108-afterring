@@ -1,4 +1,4 @@
-from . import evidence, ingestion, receipts, seals, status, tracks, verify, windows
+from . import evidence, handoffs, ingestion, receipts, seals, status, tracks, verify, windows
 from .errors import RequestError
 from .jobs import Jobs
 from .volume import Volume
@@ -12,6 +12,7 @@ class Service:
     def command(self, action, body):
         handlers = {
             "tracks": tracks.register, "batches": ingestion.submit, "seals": seals.advance,
+            "handoffs": handoffs.claim, "acknowledgements": handoffs.acknowledge,
         }
         if action in handlers:
             return handlers[action](self.volume, body)
@@ -30,6 +31,18 @@ class Service:
             return status.physical(self.volume, self.jobs)
         if action == "jobs":
             return self.jobs.find(params.get("job"))
+        if action == "handoffs":
+            view = self.volume.view(params.get("ticket"))
+            return {"seq": view.seq, "handoffs": handoffs.summaries(view, params.get("track"))}
+        if action == "handoff":
+            view = self.volume.view(params.get("ticket"))
+            record, progress = handoffs.find(view, params.get("claim"))
+            return {**handoffs.plan(record, progress), "seq": view.seq,
+                    "sealed_to": record["sealed_to"], "record": record,
+                    "progress": progress}
+        if action == "handoff-segment":
+            view = self.volume.view(params.get("ticket"))
+            return handoffs.read_segment(view, params.get("claim"), params.get("index"))
         if action not in {"tracks", "receipts", "window", "coverage", "evidence"}:
             return None
         view = self.volume.view(params.get("ticket"))

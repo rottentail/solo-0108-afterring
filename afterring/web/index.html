@@ -46,6 +46,27 @@
           <button>封存选中道</button>
         </form>
       </details>
+      <details class="panel" open>
+        <summary>封存区间领取</summary>
+        <p>按段领取已封存的单道区间。同一领取记录可在另一浏览器填入记录号续领，服务重启后继续使用同一记录。</p>
+        <form id="handoff" class="inline-form">
+          <label>起点<input id="handoff-start" type="number" value="0" min="0" required></label>
+          <label>终点（不含）<input id="handoff-end" type="number" value="4096" min="1" required></label>
+          <label>每段块数<input id="handoff-size" type="number" value="512" min="1" max="512" required></label>
+          <button id="handoff-open">领取选区</button>
+        </form>
+        <form id="handoff-continue" class="inline-form">
+          <label>领取记录号<input id="handoff-claim" placeholder="32 位十六进制" maxlength="32"></label>
+          <button id="handoff-fetch" class="secondary" type="button">查续领位置</button>
+        </form>
+        <div id="handoff-facts" class="handoff-facts number"></div>
+        <div id="handoff-segments" class="blocks" aria-label="领取段收齐情况"></div>
+        <div class="actions">
+          <button id="handoff-resume" type="button" disabled>该领取记录已收齐</button>
+          <button id="handoff-record" class="secondary" type="button">导出领取记录</button>
+        </div>
+        <p id="handoff-verify-note" class="number">接收方运行 <code>python3 -m afterring.receiver 目录</code> 即可离线核对各段归属、顺序与替换段。</p>
+      </details>
       <details class="panel">
         <summary>接续采集</summary>
         <form id="register" class="register">

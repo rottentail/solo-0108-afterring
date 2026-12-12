@@ -6,7 +6,8 @@ export async function status() {
   const data = await api("status");
   el("#head").textContent = `${data.volume.slice(0, 8)} · ${data.needs_restart ? "需重启" : "卷已打开"} · 修订 ${data.head}`;
   const facts = [["清单代数", data.generation], ["已落盘水位", data.covered], ["活动日志", data.logs.length],
-    ["不可变段", data.runs.length], ["固定观察票", data.observations], ["启动重放", `${data.recovery.replayed} 批`],
+    ["不可变段", data.runs.length], ["固定观察票", data.observations], ["领取记录", data.handoffs],
+    ["启动重放", `${data.recovery.replayed} 批`],
     ["修剪残尾", `${data.recovery.discarded_tail_bytes} 字节`]];
   el("#storage").replaceChildren(...facts.flatMap(([name, value]) => [
     Object.assign(document.createElement("dt"), {textContent: name}),

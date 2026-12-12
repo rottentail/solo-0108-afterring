@@ -43,6 +43,10 @@
       "command": "python3 examples/overlap.py --rows 8192"
     },
     {
+      "workflow_id": "handoff",
+      "command": "python3 examples/handoff.py"
+    },
+    {
       "workflow_id": "recovery",
       "command": "python3 examples/walkthrough.py"
     },

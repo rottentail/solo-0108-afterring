@@ -60,6 +60,15 @@
       ]
     },
     {
+      "id": "handoff_fanout",
+      "name": "分段领取与独立核对",
+      "owns": "领取记录、段摘要、续领进度与接收方离线核对",
+      "paths": [
+        "afterring/handoffs.py",
+        "afterring/receiver.py"
+      ]
+    },
+    {
       "id": "volume",
       "name": "卷事务",
       "owns": "独占持有者、先持久后发布和修订",
@@ -286,6 +295,27 @@
         "复算并改一个样点验证拒绝"
       ],
       "verification": "python3 examples/walkthrough.py"
+    },
+    {
+      "id": "handoff",
+      "name": "封存区间分段领取",
+      "entry": "POST handoffs / GET handoff-segment / POST acknowledgements",
+      "success": "已封存区间按段下载，另一浏览器与重启后从最后收齐段续领",
+      "failure": "缺块或未封存拒绝，缺段与另一轮替换段被接收方识别",
+      "module_ids": [
+        "http",
+        "handoff_fanout",
+        "evidence",
+        "volume",
+        "files",
+        "reopen"
+      ],
+      "steps": [
+        "按 512 块段领取 4,096 块已封存区间",
+        "第一浏览器收取前段后由第二浏览器续领",
+        "重启后继续领取并在接收方离线核对"
+      ],
+      "verification": "python3 examples/handoff.py"
     },
     {
       "id": "status",

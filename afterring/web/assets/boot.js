@@ -1,6 +1,7 @@
 import {api, download} from "./api.js";
 import {job, status} from "./console.js";
 import {render} from "./window.js";
+import {handoffControls} from "./handoff.js";
 
 const el = selector => document.querySelector(selector);
 const picker = el("#window select");
@@ -41,6 +42,8 @@ async function refresh() {
   }
   await status();
 }
+
+handoffControls();
 
 handle("#window", refresh, "submit");
 handle("#observe", async button => {
